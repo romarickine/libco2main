@@ -16,7 +16,7 @@
 // ==========================================================================
 const BASE = "libco2-iso";
 const MAGASIN = "wfs";
-const VERSION_BASE = 2; // 2 : magasin des altitudes (09/11/2026)
+const VERSION_BASE = 2; // 2 : magasin des altitudes
 const MAGASIN_ALTI = "alti";
 const ALTI_ENTREES_MAX = 3000;
 const DUREE_VIE_MS = 30 * 24 * 3600 * 1000;

@@ -43,9 +43,9 @@ export const PROFESSIONS_PRESCRIPTRICES = ["medecin_generaliste", "chirurgien_de
 // deux pour éviter un double comptage avec le nouveau poste immobilisation
 // véhicule. Les clés correspondent à celles de FE_TRANSPORT
 // (voiture_thermique / voiture_hybride / voiture_electrique).
-// Facteurs véhicules (usage / fabrication) et bâtiment : déplacés dans le
-// socle le 12/11/2026 (shared/js/data/facteurs-emission.js), communs avec
-// Lib&CO2 Cab. Réexportés ici pour les modules MSP.
+// Facteurs véhicules (usage / fabrication) et bâtiment : dans le socle
+// (shared/js/data/facteurs-emission.js), communs avec Lib&CO2 Cab.
+// Réexportés ici pour les modules MSP.
 export {
   FACTEURS_VEHICULES_USAGE_FABRICATION,
   FACTEUR_BATIMENT_SANTE,

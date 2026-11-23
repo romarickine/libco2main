@@ -106,8 +106,7 @@ const BIKE_FLAT_POWER = 78.3,
 // VAE à plat : 24,6 km/h = vitesse vélo de Parkin & Rotheram (21,6 km/h)
 // × rapport VAE / vélo classique mesuré par Schleinitz et al. (2017, Safety
 // Science 92, 290-297 : 17,4 / 15,3 km/h, seule étude trouvée qui mesure les
-// deux dans les mêmes conditions). Choix du porteur, 09/11/2026 (auparavant
-// 25 km/h, la vitesse de coupure légale de l'assistance). Puissance déduite
+// deux dans les mêmes conditions). Puissance déduite
 // par le même modèle physique : 106,7 W pour 24,6 km/h à plat.
 const EBIKE_FLAT_POWER = 106.74,
   EBIKE_MAX_POWER = 300,
@@ -130,7 +129,7 @@ function walkingBikeSpeed(grade) {
  * @returns {number} km/h.
  */
 export function parkinRotheramCyclingSpeed(grade, isElectric) {
-  // Vitesses moyennes de roulage (choix du porteur, 12/11/2026) : Schleinitz
+  // Vitesses moyennes de roulage : Schleinitz
   // et al. (2017, Safety Science 92, 290-297 ; étude naturaliste allemande,
   // 85 participants, arrêts exclus) : 15,3 km/h en vélo, 17,4 km/h en VAE. Les
   // 21,6 km/h de Parkin et Rotheram (2010) sont la vitesse atteinte en fin

@@ -33,27 +33,13 @@ export { renderResultats } from "./ui/ecran-resultats.js";
 // ============================================================================
 // ÉCRAN D'INTRODUCTION
 // ============================================================================
+// L'écran d'introduction est écrit dans cab/index.html (lisible sans
+// JavaScript) ; on en garde une copie au chargement du module, avant que
+// l'application ne remplace le contenu de la page.
+const MODELE_INTRO = document.querySelector("#app .intro")?.outerHTML ?? "";
+
 export function renderIntro(root, { onStart }) {
-  root.innerHTML = `
-    <div class="intro">
-      <p class="surtitre">Pour les professionnels libéraux</p>
-      <h2 class="intro-titre">Mesurez l'empreinte carbone de votre activité.</h2>
-      <p class="lead">Estimez, en quelques minutes, l'ordre de grandeur des émissions de gaz à effet de serre de votre activité indépendante — et identifiez les leviers de décarbonation les plus pertinents pour vous.</p>
-      <p class="sub">Méthodologie inspirée de kinéCO2 (Lib&CO2, Carbone 4) — facteurs d'émission ADEME (Base Carbone®), report modal de la patientèle/clientèle basé sur l'Enquête Mobilité des Personnes 2019. <a href="methodologie.html">Méthodologie et sources des facteurs</a> — <a href="LibCO2-Cab-Notice-methodologique.docx">notice méthodologique complète (Word)</a>.</p>
-      <div class="intro-actions">
-        <button class="bouton bouton-primaire" id="btn-demarrer">Démarrer mon estimation</button>
-        <a href="pourquoi-compter-le-carbone.html" class="bouton bouton-secondaire">Pourquoi compter le carbone ?</a>
-      </div>
-      <div class="grille-features">
-        <div class="feature-card"><div class="titre">8 minutes</div><div class="desc">Un parcours court, pensé pour ne pas vous perdre.</div></div>
-        <div class="feature-card"><div class="titre">8 postes clés</div><div class="desc">Déplacements, local, numérique, matériel, achats…</div></div>
-        <div class="feature-card"><div class="titre">Jauge d'engagement</div><div class="desc">Visualisez votre trajectoire vers l'Accord de Paris.</div></div>
-        <div class="feature-card"><div class="titre">Plan d'action</div><div class="desc">Des leviers priorisés, avec un ordre de coût.</div></div>
-      </div>
-      <p class="mentions">Version bêta-test. Les résultats sont des ordres de grandeur destinés à éclairer vos décisions, pas un bilan d'émissions de gaz à effet de serre réglementaire (BEGES).</p>
-      <p class="mentions">Vos données restent sur votre appareil (aucun serveur, aucun compte) · <a href="../mentions-legales.html" data-style="color:inherit;">Mentions légales</a></p>
-    </div>
-  `;
+  root.innerHTML = MODELE_INTRO;
   document.getElementById("btn-demarrer").addEventListener("click", onStart);
 }
 

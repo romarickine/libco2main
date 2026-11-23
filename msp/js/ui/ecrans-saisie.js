@@ -7,7 +7,6 @@
  * mutualisés. Ne calcule rien : lit l'état et renvoie du HTML.
  *
  * Utilisé par : ui-msp.js (rendreEcranCourant).
- * (Découpé de ui-msp.js en septembre 2026 : un fichier par responsabilité.)
  */
 import {
   ENERGIES,
@@ -24,7 +23,7 @@ import { echapperHtml } from "../../../shared/js/echappement.js";
 import { rendrePiedNavigation } from "../ui-msp.js";
 import { PLAFONDS as P, maxPour, maxSurface, raisonPersonnes } from "../../../shared/js/bornes-saisie.js";
 
-// Bornes des champs (shared/js/bornes-saisie.js, 05/11/2026) : attribut max
+// Bornes des champs (shared/js/bornes-saisie.js) : attribut max
 // (et min manquant) ajouté à chaque champ numérique ; la valeur hors bornes
 // est ramenée à la borne au moment de la saisie (evenements.js).
 const bMax = (max, raison) => ` max="${max}"` + (raison ? ` data-raison-max="${raison}"` : "");
@@ -35,13 +34,13 @@ const tailleStructure = (etat) => (etat.praticiens?.length || 0) + (Number(etat.
 // ---------------------------------------------------------------------------
 // ÉCRAN 0 — Accueil, affiché uniquement à la première visite (le brouillon
 // sauvegardé reprend ensuite directement là où l'utilisateur s'est arrêté).
+// L'écran d'accueil est écrit dans msp/index.html (lisible sans JavaScript) ;
+// on en garde une copie au chargement du module, avant que l'application ne
+// remplace le contenu de la page.
+const MODELE_ACCUEIL = globalThis.document?.querySelector?.("#app .ecran-accueil")?.outerHTML ?? "";
+
 export function rendreAccueil() {
-  return `
-  <section class="ecran ecran-accueil">
-    <h2>L'empreinte carbone de votre maison de santé.</h2>
-    <p class="accueil-texte">Lib&amp;CO2 MSP estime, en ordre de grandeur, l'empreinte carbone annuelle de votre maison de santé pluriprofessionnelle et de chaque praticien qui y exerce. Un seul répondant complète le formulaire pour toute la structure. Comptez environ 15 à 20 minutes si les informations sont sous la main.</p>
-    <button data-action="aller-ecran" data-numero="1" class="bouton-principal bouton-large">Commencer</button>
-  </section>`;
+  return MODELE_ACCUEIL;
 }
 
 /**

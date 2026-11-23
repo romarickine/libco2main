@@ -1,0 +1,10 @@
+{
+ "1 depart 1 3000 pointe": "depart:ec9ed059858248b0",
+ "1 depart 1 3000 journee": "depart:4b11615787a2affe",
+ "2 aller-retour 1 3000 pointe": "aller-retour:8bffccaedba36166",
+ "3 arrivee 0 2500 journee": "arrivee:8d00aafeeba1d3d0",
+ "4 aller-retour 0 3000 pointe": "aller-retour:152e476b84ae0b72",
+ "5 depart 1 2000 journee": "depart:8a7b61cecf92726e",
+ "6 arrivee 1 3000 pointe": "arrivee:973f928c104f5991",
+ "5 depart,aller-retour,arrivee,depart 1 2000 journee": "depart:8a7b61cecf92726e aller-retour:87b3bfe8035e783f arrivee:86c7e362d73f683e depart:8a7b61cecf92726e"
+}

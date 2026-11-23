@@ -6,7 +6,6 @@
  * actions spécifiques MSP, estimation du gain de chaque action cochée.
  *
  * Utilisé par : ui-msp.js, export/plan-actions-rtf.js.
- * (Découpé de ui-msp.js en septembre 2026 : un fichier par responsabilité.)
  */
 import { ACTIONS, CATEGORIES_META, COST_LABELS, FE_TRANSPORT } from "../../../shared/js/data/facteurs-emission.js";
 import { gainPartConcernee, reductionPlan } from "../../../shared/js/plan-actions.js";
@@ -74,8 +73,8 @@ export function valeurPosteMSP(r, posteId) {
 
 /**
  * Contexte du plan d'action (shared/js/plan-actions.js) tiré du résultat MSP :
- * kilomètres par mode, chauffage du local. null pour un résultat calculé avant
- * le 12/11/2026 (sans ce détail) : les actions gardent alors l'ancien calcul.
+ * kilomètres par mode, chauffage du local. null pour un résultat ancien, sans
+ * ce détail : les actions gardent alors le calcul sur le poste entier.
  */
 export function contexteActionsMSP(r) {
   const parts = r && r.parPoste.domicileTravail.parts;
@@ -105,7 +104,7 @@ function valeurPartMSP(r, cle) {
 
 /**
  * Gain estimé d'une action (kgCO2e/an évités), sur la seule part qu'elle
- * concerne (décision du porteur, 12/11/2026) : trajets par mode pour les
+ * concerne : trajets par mode pour les
  * déplacements, chauffage au gaz ou au fioul pour la pompe à chaleur,
  * chauffage ou électricité pour les autres actions du local ; sinon le poste.
  * @param {object} action  Élément du catalogue.
@@ -128,7 +127,7 @@ export function reductionEstimee(action, choix, r, valeurForcee) {
 
 /**
  * Une action est-elle proposée ? Non si elle n'apporte aucun gain à plein
- * déploiement (décision du porteur, 12/11/2026) ; oui sans bilan calculé ou
+ * déploiement ; oui sans bilan calculé ou
  * pour un poste non isolé (potentiel indicatif).
  */
 export function actionProposee(action, r) {

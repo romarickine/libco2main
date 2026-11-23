@@ -7,7 +7,7 @@
  */
 
 /* Ordinateur : petite étiquette grise « Un souci ? Une idée ? » ;
-   téléphone (≤ 600 px) : rond de 36 px « ?! » (décision du porteur, 14/11/2026). */
+   téléphone (≤ 600 px) : rond de 36 px « ?! ». */
 .sig-bouton {
   position: fixed;
   right: 16px;

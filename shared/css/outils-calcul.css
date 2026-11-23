@@ -1,0 +1,39 @@
+/* © 2026 Lib&CO2 SASU — tous droits réservés. Reproduction, modification ou redistribution du code interdites sans accord écrit préalable. */
+/**
+ * outils-calcul.css — noms de couleurs, polices et rayons communs à Lib&CO2
+ * Cab et Lib&CO2 MSP, reliés aux jetons de la charte (tokens.css, chargé
+ * avant). Chargé avant le variables.css de chaque outil, qui ne définit que
+ * ce qui lui est propre (couleur principale : vert pour Cab, bleu pour MSP).
+ */
+:root {
+  --couleur-accent-bleu: var(--lc-bleu);
+  --couleur-accent-ambre: var(--lc-ambre);
+  --couleur-accent-ambre-fond: var(--lc-ambre-fond);
+
+  /* Neutres. Cadres, lignes et contours des champs en vert sombre (le gris
+     était trop terne). */
+  --couleur-fond: var(--lc-fond);
+  --couleur-carte: var(--lc-carte);
+  --couleur-bordure: var(--lc-vert-fonce);
+  --couleur-bordure-legere: var(--lc-vert-fonce);
+  --lc-bordure-champ: var(--lc-vert-fonce);
+  --couleur-encre: var(--lc-encre);
+  --couleur-texte: var(--lc-texte);
+  --couleur-discret: var(--lc-discret);
+  --couleur-tres-discret: var(--lc-tres-discret); /* à réserver au grand texte (contraste 4,1:1) */
+
+  /* Sémantique des actions */
+  --couleur-gratuit: var(--lc-vert);
+  --couleur-investissement: var(--lc-rouge);
+  --couleur-erreur: var(--lc-rouge);
+
+  /* Typographie */
+  --police-serif: var(--lc-police-titres);
+  --police-texte: var(--lc-police-texte);
+  --police-mono: var(--lc-police-mono);
+
+  /* Rayons, cadres plats sans ombre */
+  --rayon-carte: var(--lc-rayon-carte);
+  --rayon-bouton: var(--lc-rayon-bouton);
+  --ombre-carte: none;
+}

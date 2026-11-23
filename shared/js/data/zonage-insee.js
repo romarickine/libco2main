@@ -29,7 +29,7 @@
  * tranches d'aire urbaine ; Saint-Étienne est classée ainsi dans les
  * données).
  *
- * DÉCISION (27/09/2026, arbitrage du porteur de projet) : le zonage INSEE
+ * DÉCISION (arbitrage du porteur de projet) : le zonage INSEE
  * 2010 fait foi, car c'est lui qui permet l'appariement avec l'Enquête
  * mobilité des personnes 2019 (même justification que le rapport kinéCO2,
  * section « Déplacements de la patientèle »). Écart connu et assumé : la

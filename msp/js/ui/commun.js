@@ -7,8 +7,8 @@
  * échappement XML pour les exports.
  *
  * Utilisé par : tous les modules d'affichage et d'export de MSP.
- * (Découpé de ui-msp.js en septembre 2026 : un fichier par responsabilité.)
  */
+import { formatNombre } from "../../../shared/js/format.js";
 
 export const ETAPES = [
   "Profil",
@@ -94,8 +94,7 @@ export const COULEURS_POSTES = ["#0071C1", "#2E673E", "#C98A2C", "#B85C5C", "#8A
  * @returns {string}
  */
 export function fmt(n) {
-  if (n == null || Number.isNaN(n)) return "—";
-  return n.toLocaleString("fr-FR", { maximumFractionDigits: 0 });
+  return formatNombre(n, 0, "—");
 }
 
 /**
@@ -104,8 +103,7 @@ export function fmt(n) {
  * @returns {string}
  */
 export function fmtDecimal(n) {
-  if (n == null || Number.isNaN(n)) return "—";
-  return n.toLocaleString("fr-FR", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  return formatNombre(n, 1, "—");
 }
 
 // ---------------------------------------------------------------------------

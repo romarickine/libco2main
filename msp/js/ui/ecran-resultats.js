@@ -6,7 +6,6 @@
  * praticien, indicateur de dépendance fossile, historique, zone d'export.
  *
  * Utilisé par : ui-msp.js (rendreEcranCourant).
- * (Découpé de ui-msp.js en septembre 2026 : un fichier par responsabilité.)
  */
 import { COULEURS_POSTES, fmt, fmtDecimal } from "./commun.js";
 import { OBJECTIF_2050_KG, RATIO_NATIONAL_MEDECINE_VILLE_KG } from "../data/facteurs-emission-msp.js";

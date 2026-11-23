@@ -14,8 +14,8 @@
 //     interstices du maillage sans route, toujours ; les petites poches où la
 //     voiture gagne sur une vraie route, sous un seuil de taille.
 // Principe repris d'une solution concurrente transmise par le porteur du
-// projet (09/10/2026) ; valeurs des seuils calibrées sur nos propres sites
-// (voir config.js et docs/calibrage-ilots.md).
+// projet ; valeurs des seuils calibrées sur nos propres sites
+// (voir config.js et site/calibrage-ilots.md du projet Lib&CO2).
 // ==========================================================================
 
 const VOISINS = [

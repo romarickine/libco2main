@@ -34,6 +34,7 @@
 
   <link rel="stylesheet" href="../shared/css/tokens.css" />
 <link rel="stylesheet" href="../shared/css/signalement.css" />
+  <link rel="stylesheet" href="../shared/css/outils-calcul.css" />
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/style.css" />
   <script type="application/ld+json">
@@ -66,8 +67,53 @@
     </nav>
   </header>
   <main id="app">
-    <!-- Contenu de secours : remplacé par l'application dès que js/main.js
-         se charge ; message clair si JavaScript est désactivé. -->
+    <!-- Écran d'accueil : écrit ici seulement, pour être lisible sans
+         JavaScript (moteurs de recherche, assistants). js/ui.js en garde une
+         copie au chargement et le réaffiche (renderIntro). Sans JavaScript,
+         le message ci-dessous s'affiche en plus. -->
+    <div class="intro">
+      <p class="surtitre">Pour les professionnels libéraux</p>
+      <h2 class="intro-titre">Mesurez l'empreinte carbone de votre activité.</h2>
+      <p class="lead">Estimez, en quelques minutes, l'ordre de grandeur des émissions de gaz à effet de serre de votre activité indépendante — et identifiez les leviers de décarbonation les plus pertinents pour vous.</p>
+      <p class="sub">Méthodologie inspirée de kinéCO2 (Lib&amp;CO2, Carbone 4) — facteurs d'émission ADEME (Base Carbone®), report modal de la patientèle/clientèle basé sur l'Enquête Mobilité des Personnes 2019. <a href="methodologie.html">Méthodologie et sources des facteurs</a> — <a href="LibCO2-Cab-Notice-methodologique.docx">notice méthodologique complète (Word)</a>.</p>
+      <div class="intro-actions">
+        <button class="bouton bouton-primaire" id="btn-demarrer">Démarrer mon estimation</button>
+        <a href="pourquoi-compter-le-carbone.html" class="bouton bouton-secondaire">Pourquoi compter le carbone ?</a>
+      </div>
+      <div class="grille-features">
+        <div class="feature-card"><div class="titre">8 minutes</div><div class="desc">Un parcours court, pensé pour ne pas vous perdre.</div></div>
+        <div class="feature-card"><div class="titre">8 postes clés</div><div class="desc">Déplacements, local, numérique, matériel, achats…</div></div>
+        <div class="feature-card"><div class="titre">Jauge d'engagement</div><div class="desc">Visualisez votre trajectoire vers l'Accord de Paris.</div></div>
+        <div class="feature-card"><div class="titre">Plan d'action</div><div class="desc">Des leviers priorisés, avec un ordre de coût.</div></div>
+      </div>
+      <section class="intro-presentation" aria-labelledby="titre-ce-que-mesure">
+        <h3 id="titre-ce-que-mesure">Ce que mesure Lib&amp;CO2 Cab</h3>
+        <p>Lib&amp;CO2 Cab estime l'empreinte carbone annuelle d'un professionnel libéral, seul ou en cabinet, et la ramène à chaque acte : une séance, une consultation, un rendez-vous. Il s'adresse à une soixantaine de métiers : santé et paramédical, droit, conseil, architecture, artisanat d'art.</p>
+        <p>L'estimation couvre les postes qui pèsent dans un cabinet :</p>
+        <ul>
+          <li>les déplacements professionnels et ceux de la patientèle ou de la clientèle ;</li>
+          <li>le local (énergie et construction du bâtiment) ;</li>
+          <li>le numérique, le matériel et les consommables ;</li>
+          <li>les déchets, les repas pris au travail ;</li>
+          <li>les achats de services et les livraisons.</li>
+        </ul>
+        <p>Pour une officine, les médicaments vendus sont comptés ; pour un prescripteur, les prescriptions peuvent l'être, à part.</p>
+        <h3>Comment le calcul est fait</h3>
+        <p>Chaque quantité saisie est multipliée par un facteur d'émission sourcé, de l'ADEME pour l'essentiel (Base Carbone®). Les déplacements de la patientèle sont estimés d'après la commune du cabinet et l'Enquête mobilité des personnes 2019. La méthode reprend celle de l'étude KinéCO2 ; chaque facteur et sa source sont publiés dans la page <a href="methodologie.html">Méthodologie</a>.</p>
+        <h3>Ce que vous obtenez</h3>
+        <ul>
+          <li>Votre empreinte annuelle en tonnes de CO2e et par acte.</li>
+          <li>La part de chaque poste.</li>
+          <li>Un plan d'action classé par gain et par coût, sans double comptage entre actions.</li>
+          <li>Une jauge qui situe votre plan face à la trajectoire de l'Accord de Paris.</li>
+          <li>Un certificat à télécharger.</li>
+        </ul>
+        <p>Vos saisies restent dans votre navigateur : ni compte, ni serveur.</p>
+        <p>C'est un ordre de grandeur pour décider par où commencer, pas un bilan réglementaire d'émissions de gaz à effet de serre (BEGES).</p>
+      </section>
+      <p class="mentions">Version bêta-test. Les résultats sont des ordres de grandeur destinés à éclairer vos décisions, pas un bilan d'émissions de gaz à effet de serre réglementaire (BEGES).</p>
+      <p class="mentions">Vos données restent sur votre appareil (aucun serveur, aucun compte) · <a href="../mentions-legales.html">Mentions légales</a></p>
+    </div>
     <noscript><p>Ce calculateur a besoin de JavaScript pour fonctionner. Activez-le dans votre navigateur puis rechargez la page.</p></noscript>
   </main>
 

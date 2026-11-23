@@ -8,12 +8,11 @@
  * URL des sources en liens cliquables.
  *
  * Utilisé par : ui.js, ui/etapes-saisie.js, ui/ecran-resultats.js.
- * (Découpé de ui.js en septembre 2026 : un fichier par responsabilité.)
  */
-import { valeurBornee, messageBorne } from "../../../shared/js/bornes-saisie.js";
-// Pictogrammes des familles et postes. Plus affichés depuis la refonte du
-// 03/11/2026 (les émojis alourdissaient l'interface) ; conservés pour un
-// usage éventuel.
+import { formatNombre } from "../../../shared/js/format.js";
+import { valeurBornee, messageBorne, maxPour, raisonPersonnes } from "../../../shared/js/bornes-saisie.js";
+// Pictogrammes des familles et postes : non affichés (les émojis alourdissent
+// l'interface), conservés pour un usage éventuel.
 export const ICONES = {
   sante: "🩺",
   juridique: "⚖️",
@@ -38,7 +37,7 @@ export const ICONES = {
  * @returns {string}
  */
 export function fmt(n, dec = 0) {
-  return Number(n).toLocaleString("fr-FR", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  return formatNombre(n, dec);
 }
 
 // --- Aides de rendu de champ ------------------------------------------------
@@ -85,7 +84,7 @@ export function attacherChampsNombre(conteneur, onChangeLive) {
   });
 }
 
-// Bornes (05/11/2026, shared/js/bornes-saisie.js) : pendant la frappe, le
+// Bornes (shared/js/bornes-saisie.js) : pendant la frappe, le
 // calcul reçoit déjà la valeur ramenée dans les bornes et un message s'affiche
 // sous le champ ; en quittant le champ, la valeur affichée est corrigée.
 function surveillerBornes(input) {
@@ -171,4 +170,18 @@ export function lienifier(texte) {
  */
 export function formatTotal(totalT) {
   return `${fmt(totalT, 2)} tCO2e/an`;
+}
+
+// Bornes des champs (shared/js/bornes-saisie.js) : maxima proportionnels à la
+// taille de la structure, praticiens + salariés (ETP).
+export function tailleEquipe(data) {
+  return (data.profil.nbPraticiens || 1) + (data.profil.nbSalaries || 0);
+}
+export function bornesPraticiens(data, plafond) {
+  const n = data.profil.nbPraticiens || 1;
+  return { max: maxPour(plafond, n), raison: raisonPersonnes(n).replace("personne", "praticien") };
+}
+export function bornesParPersonne(data, plafond) {
+  const n = tailleEquipe(data);
+  return { max: maxPour(plafond, n), raison: raisonPersonnes(n) };
 }

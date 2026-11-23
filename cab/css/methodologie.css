@@ -36,5 +36,5 @@
 .statut-cout-investissement { background: #b04d4d14; color: #b04d4d; }
 
 /* Lignes des facteurs : intitulé de chaque ligne sur fond vert clair pour
-   repérer les postes dans les longs tableaux (05/11/2026). */
+   repérer les postes dans les longs tableaux. */
 .table-methodo tbody th { background: var(--lc-vert-clair); }

@@ -6,7 +6,6 @@
  * et archive de l'historique des bilans, à réimporter sur un autre appareil.
  *
  * Utilisé par : ui/evenements.js.
- * (Découpé de ui-msp.js en septembre 2026 : un fichier par responsabilité.)
  */
 import { exporterArchive, getEtat, importerArchive } from "../main-msp.js";
 import { rendreEcran } from "../ui-msp.js";
@@ -62,7 +61,7 @@ export function exporterDashboard() {
     empreinteTotale_tCO2e_an: r.empreinteTotale / 1000,
     ratioParActe_kgCO2e: r.ratioParActe,
     repartitionParPoste_kgCO2e: {
-      // Depuis le 12/11/2026 : local = énergie ; déplacements = usage ;
+      // Local = énergie ; déplacements = usage ;
       // immobilisations = bâtiment + fabrication des véhicules + numérique,
       // matériel, mobilier. Le total est inchangé.
       local: r.parPoste.local.emissionsEnergie,
@@ -136,6 +135,15 @@ export function exporterArchiveVersFichier() {
  */
 export function importerArchiveDepuisFichier(fichier) {
   const zoneStatut = document.getElementById("archive-statut");
+  // Une archive réelle pèse quelques dizaines de ko par bilan : au-delà de
+  // 10 Mo, ce n'est pas une archive de l'outil.
+  if (fichier.size > 10 * 1024 * 1024) {
+    if (zoneStatut) {
+      zoneStatut.classList.add("aide-alerte");
+      zoneStatut.textContent = "Échec de l'import : fichier trop volumineux pour une archive Lib&CO2 MSP.";
+    }
+    return;
+  }
   const lecteur = new FileReader();
   lecteur.onload = () => {
     try {
@@ -143,7 +151,11 @@ export function importerArchiveDepuisFichier(fichier) {
       const resultat = importerArchive(archive);
       if (zoneStatut) {
         zoneStatut.classList.remove("aide-alerte");
-        zoneStatut.textContent = `${resultat.importes} bilan(s) importé(s)${resultat.ignores ? `, ${resultat.ignores} déjà présent(s) ignoré(s)` : ""}.`;
+        zoneStatut.textContent =
+          `${resultat.importes} bilan(s) importé(s)` +
+          (resultat.ignores ? `, ${resultat.ignores} déjà présent(s) ignoré(s)` : "") +
+          (resultat.invalides ? `, ${resultat.invalides} illisible(s) écarté(s)` : "") +
+          ".";
       }
       rendreEcran(getEtat());
     } catch (erreur) {

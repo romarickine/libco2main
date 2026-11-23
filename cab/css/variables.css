@@ -11,44 +11,18 @@
  * 3.63:1 → 4.72:1 ; ambre sur fond teinté : 2.75:1 → 4.68:1), en conservant
  * la même famille de teintes pour ne pas changer l'identité visuelle.
  */
-/* Les valeurs viennent de shared/css/tokens.css (chargé avant ce fichier) :
-   seuls les noms propres à cet outil sont définis ici. */
+/* Les valeurs viennent de shared/css/tokens.css ; les noms communs à Cab et
+   MSP sont dans shared/css/outils-calcul.css (tous deux chargés avant ce
+   fichier) : seuls les noms propres à cet outil sont définis ici. */
 :root {
   /* Couleurs de marque */
   --couleur-primaire: var(--lc-vert);
   --couleur-primaire-fond: var(--lc-vert-fond);
-  --couleur-accent-bleu: var(--lc-bleu);
-  --couleur-accent-ambre: var(--lc-ambre);
-  --couleur-accent-ambre-fond: var(--lc-ambre-fond);
   --couleur-ambre-texte: var(--lc-ambre-texte); /* variante lisible de l'ambre pour du texte sur fond teinté */
 
-  /* Neutres */
-  --couleur-fond: var(--lc-fond);
-  --couleur-carte: var(--lc-carte);
-  /* Cadres et lignes de mise en forme en vert sombre (demande du porteur,
-     09/11/2026 : le gris était trop terne), champs de saisie compris. */
-  --couleur-bordure: var(--lc-vert-fonce);
-  --couleur-bordure-legere: var(--lc-vert-fonce);
-  --lc-bordure-champ: var(--lc-vert-fonce);
-  --couleur-encre: var(--lc-encre);
-  --couleur-texte: var(--lc-texte);
-  --couleur-discret: var(--lc-discret); /* était #8A9490 (3.1:1) → 5.96:1 */
-  --couleur-tres-discret: var(--lc-tres-discret); /* était #B4AE9E (2.2:1) → 4.1:1 */
-
   /* Sémantique postes/actions */
-  --couleur-gratuit: var(--lc-vert);
   --couleur-faible-cout: var(--lc-ambre-texte);
-  --couleur-investissement: var(--lc-rouge); /* était #B85C5C (4.0:1) → 4.66:1 */
-  --couleur-erreur: var(--lc-rouge);
-  --couleur-info: var(--lc-bleu-info); /* était #4E8FA3 (3.6:1) → 4.72:1 */
-
-  /* Typographie — polices système natives (pas de police tierce chargée en
-     ligne : conforme RGPD, aucune requête externe, rendu instantané). Choix
-     de piles reconnues pour leur qualité sur chaque plateforme plutôt que
-     de génériques "sans-serif"/"serif". */
-  --police-serif: var(--lc-police-titres);
-  --police-texte: var(--lc-police-texte);
-  --police-mono: var(--lc-police-mono);
+  --couleur-info: var(--lc-bleu-info); /* contraste 4,72:1 */
 
   /* Échelle typographique (rem, base 16px) — resserrée pour rester lisible
      y compris pour le texte secondaire, qui ne descend plus sous 13px. */
@@ -57,9 +31,4 @@
   --taille-petite: 0.8125rem; /* 13px, plancher — plus rien en dessous */
   --interligne-corps: 1.6;
   --interligne-dense: 1.5;
-
-  /* Rayons et espacements */
-  --rayon-carte: var(--lc-rayon-carte);
-  --rayon-bouton: var(--lc-rayon-bouton);
-  --ombre-carte: none; /* cadres plats depuis la refonte du 03/11/2026 */
 }

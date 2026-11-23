@@ -4,7 +4,7 @@
  * ---------------------------------------------------------------------------
  * Rôle : gain des actions de décarbonation calculé sur la seule part qu'elles
  * concernent, et total d'un plan d'action sans double comptage. Commun à
- * Lib&CO2 Cab et MSP (décisions du porteur, 12/11/2026).
+ * Lib&CO2 Cab et MSP.
  *
  * - Part concernée : le gain de certaines actions ne porte que sur les
  *   kilomètres ou l'énergie qu'elles peuvent réduire, avec les facteurs

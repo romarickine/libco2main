@@ -12,6 +12,8 @@ import { exportMapImage } from "./export-image.js";
 import { echapperHtml } from "../../shared/js/echappement.js";
 import { MESSAGE_DEPART_REFUSE } from "./isochrones.js";
 import { getModeColors } from "./colors.js";
+import { htmlInspection } from "./ui-inspection.js";
+import { texteReseau, lignesDiagnostic } from "./ui-resume.js";
 
 /**
  * Réglages des îlots passés dans l'adresse de la page, pour les essais :
@@ -33,7 +35,6 @@ function reglagesIlotsDepuisUrl() {
   if (Number.isFinite(poches)) r.pochesVoitureMax = poches;
   return r;
 }
-import { URBAN_CLASSIFICATION_RADIUS_M, haversineMeters } from "./graph.js";
 
 /**
  * Démarre l'interface : carte Leaflet (fonds IGN), formulaire d'adresse avec
@@ -45,7 +46,7 @@ export function initUI() {
   const map = L.map("map").setView([46.6, 2.2], 6);
   // Fond IGN : tuiles redemandées en cas d'échec, message si certaines
   // manquent encore (fond-carte.js). Jeu de tuiles PM_0_19, niveaux 0 à 19
-  // (GetCapabilities du WMTS, 04/11/2026).
+  // (GetCapabilities du WMTS, lu le 04/11/2026).
   const CoucheTuiles = creerCoucheTuiles(L);
   const planIgn = new CoucheTuiles(
     "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM_0_19&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}",
@@ -253,48 +254,9 @@ export function initUI() {
     const { computation, probeJunctionCount, probeChosenRadiusMeters, usedRadiusMeters, radiusRetried } = r;
     clearLayers();
     placeMarker(lat, lon);
-    const {
-      results,
-      nodeCount,
-      edgeCount,
-      rawConnectivity,
-      roadsTruncated,
-      rawFeatureCount,
-      urbanContext,
-      delayCarApplied,
-      facteurCongestion,
-      partReseauUrbain,
-      parkingLisiere,
-      diagnostics,
-    } = computation;
+    const { results, delayCarApplied, diagnostics } = computation;
 
-    document.getElementById("networkInfo").textContent =
-      nodeCount +
-      " nœuds, " +
-      edgeCount +
-      " rues (rayon interrogé : " +
-      usedRadiusMeters / 1000 +
-      " km, sonde : " +
-      probeJunctionCount +
-      " carrefours/1km) — contexte détecté : " +
-      (urbanContext.isUrban ? "urbain" : "rural") +
-      " (" +
-      urbanContext.junctionCount +
-      " carrefours à moins de " +
-      URBAN_CLASSIFICATION_RADIUS_M +
-      " m, délai voiture appliqué : " +
-      delayCarApplied +
-      " min ; temps voiture × " +
-      String(facteurCongestion ?? 1).replace(".", ",") +
-      (moment === "pointe" ? " en heure de pointe" : " en moyenne de la journée") +
-      " sur les tronçons en ville, soit " +
-      Math.round((partReseauUrbain ?? 0) * 100) +
-      " % du réseau)" +
-      (parkingLisiere
-        ? " — adresse hors réseau voiture : voiture garée à " +
-          parkingLisiere.distanceMeters +
-          " m, marche ajoutée au temps voiture"
-        : "");
+    document.getElementById("networkInfo").textContent = texteReseau(computation, { probeJunctionCount, usedRadiusMeters, moment });
     lastComputation = {
       results,
       lat,
@@ -313,8 +275,8 @@ export function initUI() {
     // Walk par habitude de lecture (grand vers petit).
     for (const key of ["Ebike", "Bike", "Walk"]) {
       const r = results[key];
-      // Légende : seule la limite de durée est montrée à l'usager (choix du
-      // porteur, 14/11/2026) ; taille de zone et bord atteint vont dans la console.
+      // Légende : seule la limite de durée est montrée à l'usager ; taille de
+      // zone et bord atteint vont dans la console.
       document.getElementById("count" + key).textContent = r.plafondAtteint
         ? "limitée à " + r.plafondAtteint.minutes + " min"
         : "";
@@ -336,95 +298,14 @@ export function initUI() {
       map.fitBounds(group.getBounds(), { maxZoom: 15 });
     }
 
-    const modeLabelsFr = { Walk: "Marche", Bike: "Vélo", Ebike: "Vélo électrique" };
-    const truncatedModes = ["Walk", "Bike", "Ebike"]
-      .filter((key) => results[key].possiblyTruncated)
-      .map((key) => modeLabelsFr[key]);
-    const bikeEbikeIdentical =
-      !results.Bike.possiblyTruncated &&
-      !results.Ebike.possiblyTruncated &&
-      results.Bike.hexagonCount > 0 &&
-      results.Bike.hexagonCount === results.Ebike.hexagonCount;
-
-    const formatDiagnosis = (d) => {
-      const total = d.excludedByFilter + d.beyondTimeBudget + d.carWins + d.other;
-      if (total === 0) {
-        return 'aucune arête de frontière (zone entourée de "gagnant")';
-      }
-      const pct = (n) => Math.round((n / total) * 100);
-      return (
-        d.carWins +
-        " arêtes (" +
-        pct(d.carWins) +
-        "%) où la voiture gagne réellement, " +
-        d.excludedByFilter +
-        " (" +
-        pct(d.excludedByFilter) +
-        "%) exclues par le filtre de vitesse, " +
-        d.beyondTimeBudget +
-        " (" +
-        pct(d.beyondTimeBudget) +
-        "%) hors du budget-temps du mode" +
-        (d.other > 0 ? ", " + d.other + " (" + pct(d.other) + "%) autre" : "")
-      );
-    };
-
-    const rawPct = Math.round((rawConnectivity.reachable / rawConnectivity.total) * 100);
-    // Diagnostic technique (connexité brute) gardé pour la console, pas pour
-    // l'utilisateur ; seul l'agrandissement du rayon lui est signalé.
-    console.info(
-      "Connexité brute du réseau : " + rawConnectivity.reachable + "/" + rawConnectivity.total + " nœuds (" + rawPct + " %).",
-    );
-    // Plafond de recherche atteint : la zone s'arrête à la durée maximale du
-    // mode, pas là où la voiture reprend l'avantage (signalé à l'usager).
-    const modesPlafond = ["Walk", "Bike", "Ebike"].filter((key) => results[key].plafondAtteint);
-    const notePlafond = modesPlafond.length
-      ? " " +
-        modesPlafond
-          .map(
-            (key) =>
-              "La zone " +
-              modeLabelsFr[key].toLowerCase() +
-              " s'arrête en partie à la durée maximale de trajet calculée (" +
-              results[key].plafondAtteint.minutes +
-              " min, sur " +
-              Math.round(results[key].plafondAtteint.partFrontiere * 100) +
-              " % de sa limite) : au-delà, ce mode pourrait encore arriver avant la voiture.",
-          )
-          .join(" ")
-      : "";
-    const connectivityNote = radiusRetried
-      ? "Zone de calcul agrandie de " +
-        probeChosenRadiusMeters / 1000 +
-        " à " +
-        usedRadiusMeters / 1000 +
-        " km pour ne pas couper les zones."
-      : "";
-
-    // Message à l'usager : « Calcul terminé. » seulement (choix du porteur,
-    // 14/11/2026 : les diagnostics ne lui apprennent rien). Le détail
-    // (réseau tronqué, zone au bord, plafond, vélo = VAE) reste dans la
-    // console pour le diagnostic.
-    const diagnosticsConsole = [];
-    if (roadsTruncated) diagnosticsConsole.push("téléchargement du réseau tronqué (" + rawFeatureCount + " tronçons, limite de pagination atteinte)");
-    if (truncatedModes.length > 0) diagnosticsConsole.push("zone " + truncatedModes.join(" et ") + " au bord du rayon interrogé (" + usedRadiusMeters + " m)");
-    if (notePlafond) diagnosticsConsole.push(notePlafond.trim());
-    if (bikeEbikeIdentical)
-      diagnosticsConsole.push(
-        "vélo et VAE identiques ; frontière vélo : " + formatDiagnosis(results.Bike.frontierDiagnosis) + " ; VAE : " + formatDiagnosis(results.Ebike.frontierDiagnosis),
-      );
-    if (connectivityNote) diagnosticsConsole.push(connectivityNote);
-    for (const d of diagnosticsConsole) console.info("Carte : " + d);
-    for (const key of ["Walk", "Bike", "Ebike"])
-      console.info("Carte : " + modeLabelsFr[key] + " " + results[key].hexagonCount + " hexagones" + (results[key].possiblyTruncated ? ", tronquée" : ""));
+    for (const ligne of lignesDiagnostic(computation, { probeChosenRadiusMeters, usedRadiusMeters, radiusRetried })) console.info("Carte : " + ligne);
     statusEl.className = "";
     statusEl.textContent = "Calcul terminé.";
   }
 
   // Les deux moments du trajet sont calculés pour la même adresse : le moment
-  // choisi d'abord, l'autre ensuite en arrière-plan, sur le même réseau
-  // (choix du porteur, 14/11/2026). La liste « Moment du trajet » bascule
-  // alors d'une carte à l'autre sans nouveau calcul.
+  // choisi d'abord, l'autre ensuite en arrière-plan, sur le même réseau. Le
+  // curseur « Trafic » bascule alors d'une carte à l'autre sans nouveau calcul.
   // calculs : { cle, lat, lon, direction, parMoment: { pointe, journee }, enCours: Promise|null }
   let calculs = null;
   const autreMoment = (m) => (m === "pointe" ? "journee" : "pointe");
@@ -567,7 +448,6 @@ export function initUI() {
   // Le clic est toujours actif (plus de case à cocher préalable) : l'objectif
   // est que l'usager puisse valider en un coup d'œil la cohérence de la carte.
   let diagnosticMarker = null;
-  const MODE_LABELS = { Walk: "Marche", Bike: "Vélo", Ebike: "Vélo électrique" };
   map.on("click", async (e) => {
     if (!lastComputation || !lastComputation.diagnostics) {
       document.getElementById("diagnosticOutput").style.display = "block";
@@ -587,7 +467,7 @@ export function initUI() {
     if (!info || calcul !== lastComputation) {
       return;
     }
-    const { nodeLon, nodeLat, snapDistance, carDirect, carEffective, carNetworkDistance } = info;
+    const { nodeLon, nodeLat } = info;
 
     if (diagnosticMarker) {
       map.removeLayer(diagnosticMarker);
@@ -599,187 +479,7 @@ export function initUI() {
       fillOpacity: 0.8,
     }).addTo(map);
 
-    const straightLineFromOrigin = haversineMeters(lastComputation.lon, lastComputation.lat, nodeLon, nodeLat);
-    // Aller-retour : deux trajets, donc deux accès (vélo ou stationnement) et
-    // deux comblements à pied jusqu'au réseau voiture (facteurTrajets, isochrones.js).
-    const allerRetour = lastComputation.direction === "aller-retour";
-    const facteurTrajets = info.facteurTrajets;
-    const carIsFallback = carDirect === undefined && carEffective !== Infinity;
-    const carIsUnreachable = carEffective === Infinity;
-
-    // --- Affichage principal : temps total porte-à-porte (délai d'accès
-    // inclus) pour chaque mode, directement comparable à la voiture, sans
-    // avoir à déplier les détails techniques pour comprendre le calcul.
-    // Le délai propre à chaque mode se déduit de carPenalty (déjà calculé
-    // dans isochrones.js comme la différence de délai d'accès entre la
-    // voiture et ce mode) et du délai voiture appliqué à ce calcul :
-    // délai_mode = délai_voiture - carPenalty. Pour la marche, carPenalty =
-    // délai_voiture (pas de délai propre) ; pour vélo/VAE, carPenalty =
-    // délai_voiture - délai_vélo.
-    const delayCarSeconds = lastComputation.delayCarApplied * 60 * facteurTrajets;
-    const titres = {
-      depart: "Temps de l’adresse jusqu’à ce point",
-      arrivee: "Temps de ce point jusqu’à l’adresse",
-      "aller-retour": "Temps aller + retour (adresse → ce point → adresse)",
-    };
-    let html =
-      "<strong>" +
-      (titres[lastComputation.direction] || titres.depart) +
-      "</strong> (" +
-      snapDistance.toFixed(0) +
-      " m du point cliqué)<br>";
-    const enTete = allerRetour
-      ? ["Trajets aller + retour", "+ Accès (×2)", "Total aller-retour"]
-      : ["Trajet", "+ Accès", "Total porte-à-porte"];
-    html +=
-      '<table data-style="width:100%; margin-top:4px;"><tr><th data-style="text-align:left;">Mode</th>' +
-      enTete.map((t) => '<th data-style="text-align:left;">' + t + "</th>").join("") +
-      "</tr>";
-    const carTotalSeconds = carIsUnreachable ? null : carEffective + delayCarSeconds;
-    for (const mode of info.modes) {
-      const mt = mode.temps;
-      const ownDelaySeconds = delayCarSeconds - mode.carPenalty * facteurTrajets;
-      if (mt === undefined) {
-        html += "<tr><td>" + (MODE_LABELS[mode.key] || mode.key) + '</td><td colspan="3">hors budget-temps</td></tr>';
-        continue;
-      }
-      const totalSeconds = mt + ownDelaySeconds;
-      const beatsCarr = carTotalSeconds !== null && totalSeconds < carTotalSeconds;
-      const verdict = carTotalSeconds === null ? "" : beatsCarr ? " ✅" : " ❌";
-      html +=
-        "<tr><td>" +
-        (MODE_LABELS[mode.key] || mode.key) +
-        "</td><td>" +
-        (mt / 60).toFixed(1) +
-        " min</td><td>+" +
-        (ownDelaySeconds / 60).toFixed(1) +
-        " min</td><td><strong>" +
-        (totalSeconds / 60).toFixed(1) +
-        " min</strong>" +
-        verdict +
-        "</td></tr>";
-    }
-    if (carIsUnreachable) {
-      html += '<tr><td>Voiture</td><td colspan="3">inaccessible</td></tr>';
-    } else {
-      html +=
-        "<tr><td>Voiture</td><td>" +
-        (carEffective / 60).toFixed(1) +
-        " min" +
-        (carIsFallback ? " (estimé)" : "") +
-        "</td><td>+" +
-        (delayCarSeconds / 60).toFixed(1) +
-        " min</td><td><strong>" +
-        (carTotalSeconds / 60).toFixed(1) +
-        " min</strong></td></tr>";
-    }
-    html += "</table>";
-    html +=
-      '<p class="hint" data-style="margin-top:4px;">« Accès » = temps pour détacher/rattacher son vélo, ou trouver une place et se garer (plus long en ville)' +
-      (allerRetour ? ", compté une fois à l’aller et une fois au retour" : "") +
-      ". ✅ = ce mode " +
-      (allerRetour ? "fait l’aller-retour plus vite" : "arrive plus vite") +
-      " que la voiture porte-à-porte à ce point précis.</p>";
-
-    // --- Détails techniques : repliés par défaut (usage interne, comparaison
-    // à une source externe type Google Maps, diagnostic d'un détour ou d'une
-    // vitesse suspecte) — pas destinés à l'usager final. ---
-    let advancedHtml = "";
-    advancedHtml +=
-      "Degré du nœud (arêtes qui s’y rejoignent) : " +
-      info.degre +
-      (info.degre >= 3
-        ? " — compté comme carrefour (pénalité voiture appliquée)"
-        : " — pas un carrefour") +
-      "<br>";
-    advancedHtml +=
-      "Distance à vol d’oiseau depuis le départ : " + (straightLineFromOrigin / 1000).toFixed(2) + " km<br><br>";
-    advancedHtml += "<strong>Voiture</strong> : ";
-    if (carIsUnreachable) {
-      advancedHtml += "inaccessible (aucun accès voiture à moins de 5 km)";
-    } else if (carIsFallback) {
-      advancedHtml +=
-        (carEffective / 60).toFixed(1) +
-        " min <em>(estimé — nœud non relié au réseau voiture, repli via le point voiture le plus proche + marche)</em>";
-    } else {
-      advancedHtml += (carDirect / 60).toFixed(1) + " min (calculé directement)";
-      if (carNetworkDistance !== undefined) {
-        const detourRatio = carNetworkDistance / straightLineFromOrigin;
-        const impliedSpeed = carNetworkDistance / 1000 / (carDirect / 3600);
-        const junctionDelaySum = info.carJunctionDelay;
-        const junctionCount = Math.round(junctionDelaySum / 6); // 6 s par carrefour pour la voiture
-        const junctionShare = junctionDelaySum / carDirect;
-        advancedHtml +=
-          "<br>Distance réseau réellement parcourue : " +
-          (carNetworkDistance / 1000).toFixed(2) +
-          " km" +
-          " (×" +
-          detourRatio.toFixed(2) +
-          " par rapport au vol d’oiseau)" +
-          "<br>Vitesse moyenne implicite : " +
-          impliedSpeed.toFixed(1) +
-          " km/h" +
-          "<br>Cumul des pénalités de carrefour sur ce trajet : " +
-          (junctionDelaySum / 60).toFixed(1) +
-          " min (" +
-          junctionCount +
-          " carrefours traversés, soit " +
-          (junctionShare * 100).toFixed(0) +
-          "% du temps total)" +
-          (junctionShare > 0.3
-            ? ' — <strong data-style="color:var(--danger);">part anormalement élevée, probablement des faux carrefours (ex. fusion erronée des deux sens d’une route à chaussées séparées)</strong>'
-            : "") +
-          (detourRatio > 1.6
-            ? '<br><strong data-style="color:var(--danger);">Détour important, probablement topologique</strong>'
-            : impliedSpeed < 30 && junctionShare <= 0.3
-              ? '<br><strong data-style="color:var(--danger);">Vitesse anormalement basse, probablement une donnée de vitesse manquante/sous-estimée sur ce trajet</strong>'
-              : "");
-      }
-    }
-
-    // Attributs bruts des tronçons touchant ce nœud — pour vérifier directement
-    // ce que le parseur a réellement lu (nature, vitesse_moyenne_vl, importance)
-    // plutôt que de deviner depuis l'extérieur si un champ est mal nommé ou
-    // absent. Le "rang" est celui utilisé pour décider si une pénalité de
-    // carrefour s'applique — utile pour comprendre pourquoi un croisement
-    // compte ou non.
-    const incidentEdges = info.troncons;
-    if (incidentEdges.length > 0) {
-      advancedHtml += "<br><strong>Tronçons connectés à ce nœud (données brutes)</strong>";
-      advancedHtml +=
-        '<table data-style="width:100%; margin-top:4px;"><tr><th data-style="text-align:left;">Nature</th><th data-style="text-align:left;">Vitesse déclarée</th><th data-style="text-align:left;">Longueur</th></tr>';
-      for (const e of incidentEdges) {
-        advancedHtml +=
-          "<tr><td>" +
-          (e.nature || "<em>(vide)</em>") +
-          "</td><td>" +
-          (e.vitesse != null ? e.vitesse + " km/h" : "<em>absente</em>") +
-          "</td><td>" +
-          e.length.toFixed(0) +
-          " m</td></tr>";
-      }
-      advancedHtml += "</table>";
-    }
-
-    advancedHtml +=
-      '<br><br><table data-style="width:100%;"><tr><th data-style="text-align:left;">Mode</th><th data-style="text-align:left;">Temps</th><th data-style="text-align:left;">Seuil à battre</th><th data-style="text-align:left;">Résultat</th></tr>';
-    for (const mode of info.modes) {
-      const mt = mode.temps;
-      const seuil = carEffective === Infinity ? Infinity : carEffective + mode.carPenalty * facteurTrajets;
-      const label = mt === undefined ? "hors budget-temps" : (mt / 60).toFixed(1) + " min";
-      const seuilLabel = seuil === Infinity ? "—" : (seuil / 60).toFixed(1) + " min";
-      const verdict = mt === undefined ? "—" : mt < seuil ? "✅ gagne" : "❌ perd";
-      advancedHtml +=
-        "<tr><td>" + mode.key + "</td><td>" + label + "</td><td>" + seuilLabel + "</td><td>" + verdict + "</td></tr>";
-    }
-    advancedHtml += "</table>";
-
-    html +=
-      '<details data-style="margin-top:8px;"><summary data-style="cursor:pointer; color:var(--muted); font-size:11.5px;">Détails techniques (pour vérification)</summary>' +
-      '<div data-style="margin-top:6px;">' +
-      advancedHtml +
-      "</div></details>";
-
+    const html = htmlInspection(info, calcul);
     const out = document.getElementById("diagnosticOutput");
     out.style.display = "block";
     out.innerHTML = html;

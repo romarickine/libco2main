@@ -1,0 +1,21 @@
+# Contrôle automatique à chaque envoi sur GitHub et à chaque demande de
+# fusion : vérification du site (liens, imports, syntaxe, plan du site,
+# en-têtes, CSP, intégrité) puis tests des calculs (jeu rapide de la carte).
+# Un envoi qui casse quelque chose apparaît en rouge dans l'onglet Actions
+# du dépôt ; le déploiement OVH, lancé à la main, n'est pas bloqué.
+name: Contrôle
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run verifier
+      - run: npm test

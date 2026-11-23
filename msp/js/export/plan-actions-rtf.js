@@ -6,7 +6,6 @@
  * cochées et leur gain estimé.
  *
  * Utilisé par : ui/evenements.js (action « telecharger-plan-actions »).
- * (Découpé de ui-msp.js en septembre 2026 : un fichier par responsabilité.)
  */
 import { CATEGORIES_META } from "../../../shared/js/data/facteurs-emission.js";
 import { TOUTES_ACTIONS, reductionEstimee, totalReductionPlanMSP, actionProposee } from "../ui/ecran-actions.js";

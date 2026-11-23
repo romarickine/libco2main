@@ -1,0 +1,18 @@
+{
+  "name": "libco2-site",
+  "private": true,
+  "type": "module",
+  "description": "Site libco2.fr : outils de développement (tests, vérifications). Rien de ce fichier n'est servi en ligne.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test --test-reporter=spec \"tests/*.test.mjs\"",
+    "references": "MAJ_REFERENCES=1 node --test \"tests/*.test.mjs\"",
+    "verifier": "node outils/verifier.mjs",
+    "serveur": "node outils/serveur.mjs",
+    "controle": "npm run verifier && npm test",
+    "test:navigateur": "node tests/navigateur/parcours.mjs",
+    "test:complet": "ISO_COMPLET=1 node --test \"tests/*.test.mjs\""
+  }
+}

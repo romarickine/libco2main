@@ -6,7 +6,6 @@
  * au toucher, contrairement aux <title> SVG natifs).
  *
  * Utilisé par : main-msp.js, ui-msp.js, ui/evenements.js.
- * (Découpé de ui-msp.js en septembre 2026 : un fichier par responsabilité.)
  */
 
 // ---------------------------------------------------------------------------

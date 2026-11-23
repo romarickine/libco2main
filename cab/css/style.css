@@ -197,7 +197,7 @@ a {
   cursor: default;
 }
 
-/* === Écran d'introduction (refonte du 03/11/2026 : aligné à gauche, grand titre) === */
+/* === Écran d'introduction (aligné à gauche, grand titre) === */
 .intro {
   max-width: 1080px;
   margin: 0 auto;
@@ -448,7 +448,7 @@ a {
 .champ {
   margin-bottom: 26px;
 }
-/* Deux champs par ligne quand c'est possible (03/11/2026) ; une colonne sur
+/* Deux champs par ligne quand c'est possible ; une colonne sur
    petit écran. Les champs d'une ligne s'alignent par le bas. */
 .ligne-champs {
   display: grid;
@@ -1093,7 +1093,7 @@ input[type="checkbox"] {
   border: 0;
 }
 
-/* Cases de saisie réduites de moitié pour aérer le formulaire (03/11/2026) :
+/* Cases de saisie réduites de moitié pour aérer le formulaire :
    les listes prennent la largeur de leur plus long libellé, au moins la
    moitié de la colonne. */
 .champ-select {
@@ -1105,7 +1105,7 @@ input[type="checkbox"] {
   max-width: 420px;
 }
 
-/* Message de correction d'une saisie hors bornes (ui/commun.js, 05/11/2026). */
+/* Message de correction d'une saisie hors bornes (ui/commun.js). */
 .message-borne {
   margin: 6px 0 0;
   font-size: 12.5px;
@@ -1113,7 +1113,7 @@ input[type="checkbox"] {
   color: var(--lc-rouge);
 }
 
-/* Points clés de l'accueil de Cab en cases vert clair (05/11/2026). */
+/* Points clés de l'accueil de Cab en cases vert clair. */
 .feature-card {
   background: var(--lc-vert-clair);
   border: 1px solid var(--lc-vert-clair-bord);
@@ -1123,4 +1123,28 @@ input[type="checkbox"] {
 .grille-features {
   gap: 16px;
   border-top: none;
+}
+
+/* Présentation de l'outil sous l'écran d'introduction (texte lisible sans
+   JavaScript, voir cab/index.html). */
+.intro-presentation {
+  max-width: 44em;
+  margin: 0 0 48px;
+  color: var(--couleur-texte);
+  line-height: 1.6;
+}
+.intro-presentation h3 {
+  font-size: 20px;
+  margin: 32px 0 10px;
+  color: var(--couleur-encre);
+}
+.intro-presentation h3:first-child {
+  margin-top: 0;
+}
+.intro-presentation ul {
+  margin: 0 0 14px;
+  padding-left: 1.3em;
+}
+.intro-presentation p {
+  margin: 0 0 14px;
 }

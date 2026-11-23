@@ -281,7 +281,7 @@ button.geo-btn:hover {
 .address-suggestion-item.highlighted {
   background: var(--paper);
 }
-/* Bloc « Méthode » replié sous le bouton Calculer (06/10/2026 : le bouton était
+/* Bloc « Méthode » replié sous le bouton Calculer (le bouton était
    repoussé sous la ligne de flottaison par le texte de méthode). */
 .method-details {
   margin: 14px 0 16px;

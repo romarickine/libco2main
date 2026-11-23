@@ -1,6 +1,6 @@
 // © 2026 Lib&CO2 SASU — tous droits réservés. Reproduction, modification ou redistribution du code interdites sans accord écrit préalable.
 // ==========================================================================
-// Bornes des champs numériques de Cab et MSP (05/11/2026)
+// Bornes des champs numériques de Cab et MSP
 // ==========================================================================
 // Demande du porteur : aucune valeur négative, et un maximum pour écarter les
 // erreurs de saisie (zéro de trop, kg au lieu de g…), proportionnel à la

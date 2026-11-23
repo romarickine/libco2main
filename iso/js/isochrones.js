@@ -1,166 +1,57 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (c) 2026 Lib&CO2 SASU — La carte du sans-voiture, licence EUPL 1.2 (voir iso/LICENCE.md).
 // ==========================================================================
-// Orchestration : réseau + élévations + 4 Dijkstra + comparaison + polygone
+// Enchaînement du calcul d'une carte : réseau, altitudes, temps de chaque
+// mode et de la voiture, zones gagnées, contours
 // ==========================================================================
-import { dijkstra } from "./dijkstra.js";
 import {
-  parseIGNRoadsToGraph,
-  transposeAdjacency,
   isEdgeUsable,
-  findNearestNode,
-  noeudDepartPraticable,
-  computeNodeDegrees,
-  estimateCarTime,
   haversineMeters,
-  classifyUrbanContext,
   tronconsUrbains,
   buildCarReachabilityIndex,
-  computeNodeIncidentEdges,
   noeudsCarrossablesProches,
   CAR_GAP_FALLBACK_SPEED_MS,
   CAR_GAP_MAX_SEARCH_RING,
 } from "./graph.js";
 import {
-  preparerReseau,
   adjacenceCSR,
   tempsSelonDirectionCSR,
   versMap,
-  ValeursParNoeud,
-  tempsVoitureEffectifCSR,
   cacheTempsVoiture,
   gagnantsConnexesCSR,
   tousGagnantsCSR,
-  connexiteBruteCSR,
-  completerAltitudesCSR,
-  lisserAltitudesCSR,
-  analyserFrontiereCSR,
 } from "./moteur-csr.js";
+import { ValeursParNoeud, tempsVoitureEffectifCSR, analyserFrontiereCSR } from "./voiture-csr.js";
 import { filtrerIlots, trousACombler, NATURES_DEGRADEES } from "./ilots.js";
-import { HexGrid, ClesParTroncon, traceOuterBoundaries, buildPolygonsWithHoles, smoothPolygonsWithHoles } from "./hexgrid.js";
-import { fetchIGNRoads, etendreIGNRoads, fetchElevations } from "./ign-api.js";
-import { DELAY_BIKE_MIN, DELAY_CAR_MIN_URBAN, DELAY_CAR_MIN_RURAL, ILOTS, COEF_TEMPS_VOITURE_URBAIN, MOMENT_PAR_DEFAUT, PLAFONDS_RECHERCHE_MIN } from "./config.js";
+import {
+  HexGrid,
+  ClesParTroncon,
+  traceOuterBoundaries,
+  buildPolygonsWithHoles,
+  smoothPolygonsWithHoles,
+} from "./hexgrid.js";
+import { fetchIGNRoads, etendreIGNRoads } from "./ign-api.js";
+import {
+  DELAY_BIKE_MIN,
+  DELAY_CAR_MIN_URBAN,
+  DELAY_CAR_MIN_RURAL,
+  ILOTS,
+  COEF_TEMPS_VOITURE_URBAIN,
+  MOMENT_PAR_DEFAUT,
+  PLAFONDS_RECHERCHE_MIN,
+} from "./config.js";
+import { yieldToBrowser, preparerReseauComplet, verifierDepart } from "./reseau-carte.js";
+export { probeJunctionDensity, MESSAGE_DEPART_REFUSE } from "./reseau-carte.js";
 
-// Rend la main au navigateur le temps d'une image, pour qu'il ait l'occasion
-// de repeindre l'écran (barre de progression, pourcentage) avant de reprendre
-// un bloc de calcul synchrone. Sans ça, plusieurs mises à jour de style
-// enchaînées sans la moindre pause ne sont JAMAIS affichées à l'écran : le
-// navigateur ne peint qu'entre deux tâches JS, pas au milieu d'un script en
-// cours d'exécution — seule la dernière valeur posée juste avant une vraie
-// pause asynchrone est visible.
-//
-// Onglet masqué : les navigateurs suspendent requestAnimationFrame et
-// ralentissent fortement les minuteries (setTimeout) des onglets en arrière-
-// plan. Le calcul restait alors figé tant que l'utilisateur ne revenait pas
-// sur l'onglet (constaté le 28/09/2026). Dans ce cas, on rend la main par un
-// MessageChannel, qui n'est pas ralenti : rien à repeindre de toute façon.
 // Parking en lisière : tenté si l'adresse n'est sur aucun tronçon carrossable,
 // ou si le calcul voiture dessert moins de nœuds que ce seuil (enclave). [Estimé]
 const PARKING_SEUIL_NOEUDS = 50;
 // Candidats de parking essayés au plus (un plus court chemin voiture chacun).
 const PARKING_CANDIDATS_MAX = 25;
 
-function yieldToBrowser() {
-  // Dans un Web Worker (calcul-worker.js), rien à repeindre : on rend
-  // seulement la main pour laisser passer les messages.
-  if (typeof document === "undefined" || document.hidden) {
-    return new Promise((resolve) => {
-      const canal = new MessageChannel();
-      canal.port1.onmessage = () => {
-        canal.port1.close(); // libère le canal (sinon il reste ouvert indéfiniment)
-        resolve();
-      };
-      canal.port2.postMessage(null);
-    });
-  }
-  return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
-}
-
-// Sonde légère : télécharge un tout petit réseau (probeRadiusMeters, voir
-// NETWORK_RADIUS_PROBE_M dans config.js) autour du point de départ et en
-// mesure la densité de carrefours, pour choisir un rayon de réseau principal
-// adapté au contexte (voir config.js) avant de lancer le téléchargement
-// coûteux. Le calcul du délai voiture urbain/rural, lui, reste fait à part
-// sur le réseau principal une fois téléchargé (classification tout aussi
-// fiable — la sonde ne mesure que dans les 600 m, largement à l'intérieur
-// de n'importe quel rayon principal — mais sans réutiliser ce résultat pour
-// éviter de dépendre de l'ordre d'exécution entre les deux fonctions).
-export async function probeJunctionDensity(lon, lat, probeRadiusMeters, nodeSnapToleranceMeters, wfsPageSize) {
-  const roadsGeoJson = await fetchIGNRoads(lon, lat, probeRadiusMeters, wfsPageSize, () => {});
-  const graph = parseIGNRoadsToGraph(roadsGeoJson, nodeSnapToleranceMeters);
-  const nodeDegrees = computeNodeDegrees(graph);
-  const { junctionCount } = classifyUrbanContext(graph, nodeDegrees, lon, lat);
-  // Refus anticipé (voir verifierDepart) sur ce petit réseau, avant de
-  // télécharger le réseau complet ; le calcul complet vérifie de nouveau.
-  if (graph.nodeCoords.size > 0) {
-    const incidents = computeNodeIncidentEdges(graph);
-    const origine = noeudDepartPraticable(graph, incidents, lon, lat);
-    verifierDepart(origine == null ? [] : incidents.get(origine), ["walk", "bike", "ebike"]);
-  }
-  return junctionCount;
-}
-
-export const MESSAGE_DEPART_REFUSE =
-  "Ce point est sur une voie interdite à pied et à vélo (bretelle, voie rapide…). Choisissez une adresse ou un point sur une rue ordinaire.";
-
-// Point de départ refusé s'il n'y a aucun nœud praticable à pied ou à vélo
-// (zones marche, vélo et VAE vides sinon). Choix du porteur, 09/11/2026. Le
-// départ est rattaché au nœud praticable le plus proche (noeudDepartPraticable),
-// et non au nœud le plus proche toutes voies confondues : une adresse IGN au-
-// dessus d'un tunnel autoroutier (Toulon) était sinon refusée.
-function verifierDepart(tronconsDepart, modesActifs) {
-  const ok = (tronconsDepart || []).some((e) => modesActifs.some((m) => isEdgeUsable(e, m)));
-  if (!ok) {
-    const err = new Error(MESSAGE_DEPART_REFUSE);
-    err.departRefuse = true;
-    throw err;
-  }
-}
-
 export const DIRECTION_DEPART = "depart"; // « j'en pars » : trajets adresse → lieu
 export const DIRECTION_ARRIVEE = "arrivee"; // « j'y vais » : trajets lieu → adresse
 export const DIRECTION_ALLER_RETOUR = "aller-retour"; // somme des deux trajets
-
-/**
- * Temps de trajet par nœud selon la direction : départ (Dijkstra depuis
- * l'adresse), arrivée (Dijkstra depuis l'adresse sur le graphe inverse) ou
- * aller-retour (somme des deux, pour les nœuds atteints dans les deux sens).
- * Sens uniques, pentes et carrefours sont ceux de chaque trajet.
- * @param {Map} adjacency @param {*} origine @param {number} plafond  Secondes, par trajet.
- * @param {string} direction
- * @param {Map} [distancesOut] @param {Map} [delaysOut]  Diagnostic (cumulés sur l'aller-retour).
- * @returns {Map}
- */
-export function tempsSelonDirection(adjacency, origine, plafond, direction, distancesOut, delaysOut) {
-  if (direction === DIRECTION_DEPART) {
-    return dijkstra(adjacency, origine, plafond, distancesOut, delaysOut);
-  }
-  const inverse = transposeAdjacency(adjacency);
-  if (direction === DIRECTION_ARRIVEE) {
-    return dijkstra(inverse, origine, plafond, distancesOut, delaysOut);
-  }
-  const dA = distancesOut ? new Map() : undefined;
-  const eA = delaysOut ? new Map() : undefined;
-  const dR = distancesOut ? new Map() : undefined;
-  const eR = delaysOut ? new Map() : undefined;
-  const aller = dijkstra(adjacency, origine, plafond, dA, eA);
-  const retour = dijkstra(inverse, origine, plafond, dR, eR);
-  const somme = new Map();
-  for (const [n, t] of aller) {
-    const r = retour.get(n);
-    if (r === undefined) {
-      continue;
-    }
-    somme.set(n, t + r);
-    if (distancesOut) {
-      distancesOut.set(n, (dA.get(n) ?? 0) + (dR.get(n) ?? 0));
-    }
-    if (delaysOut) {
-      delaysOut.set(n, (eA.get(n) ?? 0) + (eR.get(n) ?? 0));
-    }
-  }
-  return somme;
-}
 
 // Dernier réseau préparé (voir computeIsochronesNetwork).
 let memoReseau = null;
@@ -170,87 +61,11 @@ export function oublierReseau() {
 }
 
 /**
- * Téléchargement, graphe, altitudes et préparation du moteur : tout ce qui
- * ne dépend que du point, du rayon et des données IGN (pas du mode, du sens
- * ni des îlots).
- */
-async function preparerReseauComplet({ lon, lat, networkRadiusMeters, nodeSnapToleranceMeters, wfsPageSize, reseauPrecedent, onProgress }) {
-  // Réseau précédent fourni (relance à un rayon plus grand, voir
-  // calcul-carte.js) : seul l'anneau manquant est téléchargé.
-  const libelleReseau = reseauPrecedent
-    ? "Téléchargement de l\u2019anneau manquant du réseau routier (BD TOPO® IGN)…"
-    : "Téléchargement du réseau routier (BD TOPO® IGN)…";
-  onProgress(libelleReseau, 0.05);
-  const suiviReseau = (fraction) => onProgress(libelleReseau, 0.05 + fraction * 0.15);
-  const roadsGeoJson = reseauPrecedent
-    ? await etendreIGNRoads(reseauPrecedent, lon, lat, networkRadiusMeters, wfsPageSize, suiviReseau)
-    : await fetchIGNRoads(lon, lat, networkRadiusMeters, wfsPageSize, suiviReseau);
-  const graph = parseIGNRoadsToGraph(roadsGeoJson, nodeSnapToleranceMeters);
-  const nodeDegrees = computeNodeDegrees(graph);
-  const nodeIncidentEdges = computeNodeIncidentEdges(graph);
-
-  // Le délai d'accès voiture dépend du contexte (ville/campagne) : chercher
-  // une place et marcher jusqu'à destination prend nettement plus longtemps
-  // en centre dense qu'en zone rurale où l'on se gare devant sa destination.
-  // Le délai vélo, lui, ne varie pas avec le contexte.
-  const urbanContext = classifyUrbanContext(graph, nodeDegrees, lon, lat);
-
-  // Altitudes : lues dans la géométrie 3D des tronçons BD TOPO® (déjà
-  // téléchargée), au lieu d'interroger l'API d'altimétrie sur une grille de
-  // 70 m (jusqu'à 205 650 points et 52 requêtes à 15 km, source de refus 429
-  // en série : essai réel du 06/10/2026). Relevé du même jour sur 400 sommets
-  // à Vourles : écart avec le RGE ALTI® médian 0,65 m, 90 % sous 1,5 m, 99 %
-  // sous 2,7 m [mesure ponctuelle, un seul secteur]. Avantage en plus : sur un
-  // pont ou un viaduc, le Z est celui de la chaussée, pas celui du fond de
-  // vallée. Sommets sans Z : complétés par leurs voisins, puis, s'il en reste,
-  // par l'API d'altimétrie (quelques points seulement). Enfin, lissage le long
-  // du réseau (1 passe, voir lisserAltitudes dans graph.js).
-  onProgress("Altitudes des rues (BD TOPO®)…", 0.22);
-  const elevations = new Map(graph.nodeElev || []);
-  const restants = completerAltitudesCSR(graph, elevations);
-  if (restants > 0) {
-    const points = [];
-    for (const [id, [nlon, nlat]] of graph.nodeCoords) if (!elevations.has(id)) points.push({ id, lon: nlon, lat: nlat });
-    const altitudes = await fetchElevations(points, (fraction) => {
-      onProgress("Altitudes manquantes (" + points.length + " points, API IGN)…", 0.22 + fraction * 0.3);
-    });
-    for (const [id, z] of altitudes) elevations.set(id, z);
-  }
-  lisserAltitudesCSR(graph, elevations);
-  await yieldToBrowser();
-
-  const originNode = noeudDepartPraticable(graph, nodeIncidentEdges, lon, lat) ?? findNearestNode(graph, lon, lat);
-  if (originNode == null) {
-    throw new Error(
-      "Aucune rue trouvée près de ce point dans le rayon interrogé — vérifiez l\u2019adresse ou le point choisi.",
-    );
-  }
-  // Moteur sur tableaux typés (moteur-csr.js) : mêmes résultats que
-  // buildAdjacency + dijkstra, en bien moins de temps sur un grand réseau.
-  const prep = preparerReseau(graph, elevations, nodeDegrees, nodeIncidentEdges);
-  const rawConnectivity = connexiteBruteCSR(prep.idx, prep.idx.index.get(originNode));
-  return {
-    graph,
-    nodeDegrees,
-    nodeIncidentEdges,
-    urbanContext,
-    originNode,
-    prep,
-    rawConnectivity,
-    brut: roadsGeoJson,
-    roadsTruncated: roadsGeoJson.truncated,
-    rawFeatureCount: roadsGeoJson.rawFeatureCount,
-    etendu: roadsGeoJson.etendu === true,
-  };
-}
-
-
-/**
  * Calcul complet des zones « plus rapide que la voiture » autour d'un point :
  * réseau routier et relief IGN, plus courts chemins (Dijkstra) pour la
  * voiture et chaque mode actif, comparaison nœud par nœud, puis polygones
  * lissés. Étapes et progression signalées par onProgress.
- * @param {object} opts  { lon, lat, networkRadiusMeters, (elevationGridSpacingMeters : ignoré depuis le 06/10/2026),
+ * @param {object} opts  { lon, lat, networkRadiusMeters, (elevationGridSpacingMeters : ignoré),
  *   nodeSnapToleranceMeters?, wfsPageSize?, onProgress(message, fraction) }
  * @returns {Promise<object>} results (zones par mode), taille du réseau, connexité,
  *   troncature éventuelle du téléchargement, contexte urbain, pénalité voiture
@@ -313,7 +128,7 @@ export async function computeIsochronesNetwork(opts) {
 
   // Plafond de recherche par mode (20/40/60 min) : choix technique pour limiter
   // la taille du calcul, PAS une définition des zones (une zone = là où le mode
-  // bat la voiture). Hypothèse posée par le porteur du projet (29/09/2026), non
+  // bat la voiture). Hypothèse posée par le porteur du projet, non
   // vérifiée sur données réelles : chaque mode perd contre la voiture avant son
   // plafond, donc le plafond ne coupe aucune zone. Documenté dans la
   // méthodologie de la page (index.html) et dans README.md.
@@ -571,7 +386,6 @@ export async function computeIsochronesNetwork(opts) {
       }
     }
     const possiblyTruncated = maxDistanceFromOrigin > networkRadiusMeters * 0.9;
-    // Même résultat que analyzeFrontier (graph.js), sur tableaux.
     const frontierDiagnosis = analyserFrontiereCSR(
       prep.idx,
       graph.edges,
@@ -586,7 +400,7 @@ export async function computeIsochronesNetwork(opts) {
     hexagonsByMode[mode.key + "_ilots"] = statsIlots;
     hexagonsByMode[mode.key + "_truncated"] = possiblyTruncated;
     hexagonsByMode[mode.key + "_frontier"] = frontierDiagnosis;
-    // Plafond de recherche atteint (choix du porteur, 14/11/2026 : le signaler
+    // Plafond de recherche atteint (le signaler
     // à l'usager) : part des arêtes de frontière où la zone s'arrête parce que
     // le mode n'est plus calculé au-delà de maxTime, et non parce que la
     // voiture gagne. Seuil : au moins 10 % de la frontière et 20 arêtes, pour

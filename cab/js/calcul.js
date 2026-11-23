@@ -36,7 +36,7 @@ const fabricationParKm = (mode) => FACTEURS_VEHICULES_USAGE_FABRICATION[mode]?.f
 
 // Calcule l'empreinte carbone liée aux déplacements professionnels
 // (domicile-travail + visites + congrès/formations).
-// Depuis le 12/11/2026, la fabrication des voitures est présentée en
+// La fabrication des voitures est présentée en
 // immobilisations : domTrav, visites et congres sont l'usage (carburant ou
 // électricité), fabrication la part véhicule. usage + fabrication = facteur
 // complet de FE_TRANSPORT, le total de l'empreinte est inchangé.
@@ -66,7 +66,7 @@ export function calculDeplacementsPro(d) {
   return { domTrav, visites, congres, total: domTrav + visites + congres, fabrication, parts };
 }
 
-// Construction du bâtiment (12/11/2026) : carbone de construction amorti sur
+// Construction du bâtiment : carbone de construction amorti sur
 // 30 ans depuis la construction ou la dernière rénovation lourde, facteur
 // selon l'activité (FACTEURS_BATIMENT_PAR_ACTIVITE). Compté que l'on soit
 // propriétaire ou locataire (décision du porteur). Année inconnue : rien.
@@ -377,7 +377,7 @@ export function calculerActions(results, selectedActions) {
       score,
     };
   })
-    // Seuil d'affichage (décision du porteur, 12/11/2026) : seules les
+    // Seuil d'affichage : seules les
     // actions qui apportent un gain sont proposées (gain non nul à plein
     // déploiement).
     .filter((a) => a.potentielMaxKg > 0)
@@ -388,13 +388,19 @@ export function calculerActions(results, selectedActions) {
 // actuellement cochées dans le plan d'action de l'utilisateur.
 // Réduction totale du plan : les actions cochées qui touchent les mêmes
 // émissions ne s'additionnent pas, elles s'appliquent l'une après l'autre sur
-// ce qui reste (shared/js/plan-actions.js, décision du porteur, 12/11/2026).
+// ce qui reste (shared/js/plan-actions.js).
 export function totalReductionPlan(actionsCalculees, results) {
   const cochees = actionsCalculees.filter((a) => a.checked);
   if (!results) return cochees.reduce((s, a) => s + a.potentielKg, 0);
   return reductionPlan(
     cochees.map((a) => ({ ...a, cle: cleAction(a) })),
     contexteActions(results),
-    (cle) => (results.detail[cle] ?? results.parPoste[cle] ?? 0),
+    // Une action sans detailKey vise le poste entier : results.detail porte
+    // parfois une clé du même nom qui n'est pas un nombre (detail.materiel,
+    // détail des consommables), on prend alors le poste.
+    (cle) => {
+      const v = results.detail[cle];
+      return typeof v === "number" ? v : (results.parPoste[cle] ?? 0);
+    },
   );
 }

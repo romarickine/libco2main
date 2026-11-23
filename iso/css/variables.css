@@ -11,7 +11,7 @@
   --ink: var(--lc-encre);
   --paper: var(--lc-fond);
   --panel: var(--lc-carte);
-  /* Cadres et lignes en vert sombre (demande du porteur, 09/11/2026), champs compris. */
+  /* Cadres et lignes en vert sombre, champs compris. */
   --line: var(--lc-vert-fonce);
   --lc-bordure-champ: var(--lc-vert-fonce);
 

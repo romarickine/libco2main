@@ -7,7 +7,6 @@
  * simulateur d'objectif, certificat, repères pédagogiques.
  *
  * Utilisé par : main.js via ui.js (renderResultats).
- * (Découpé de ui.js en septembre 2026 : un fichier par responsabilité.)
  */
 import { CATEGORIES_META, COST_LABELS } from "../../../shared/js/data/facteurs-emission.js";
 import { champNombreHtml, fmt, lienifier } from "./commun.js";

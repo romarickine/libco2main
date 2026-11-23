@@ -14,7 +14,7 @@ import { installerSignalement } from "../../shared/js/signalement.js";
 // (shared/vendor/leaflet/, avec contrôle d'intégrité ; variable globale L).
 // Si ce chargement échoue (fichier manquant, réseau coupé), on l'explique à l'utilisateur plutôt que de laisser une
 // page vide et une erreur visible seulement dans la console.
-// Bouton « Signaler un bug / suggestion » (e-mail pré-rempli, 14/11/2026),
+// Bouton « Signaler un bug / suggestion » (e-mail pré-rempli),
 // au-dessus de l'attribution des fonds de carte. Installé avant le reste :
 // il sert aussi quand la carte ne se charge pas.
 document.body.classList.add("sig-carte");

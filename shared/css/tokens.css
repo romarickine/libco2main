@@ -18,7 +18,7 @@
  * Accessibilité : les teintes de texte ont été vérifiées au seuil WCAG AA
  * (contraste ≥ 4,5:1 sur blanc) lors de l'audit du 22/09/2026, sauf
  * --lc-tres-discret (4,1:1), réservé au texte large (≥ 18 px, ou ≥ 14 px gras).
- * Deuxième audit (26/09/2026, tests/navigateur/accessibilite.cjs) : texte
+ * Deuxième audit (tests/navigateur/accessibilite.cjs) : texte
  * ambre, bleu d’information et aides vertes passés au seuil AA.
  */
 /* Police Inter (SIL Open Font License 1.1, voir shared/fonts/LICENCE-Inter.txt),
@@ -27,7 +27,7 @@
    titres prennent le dessin « Display »), réduit aux caractères latins. */
 @font-face {
   font-family: "Inter";
-  src: url("../fonts/Inter-variable-latin.woff") format("woff");
+  src: url("../fonts/Inter-variable-latin.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -38,7 +38,7 @@
   --lc-vert: #2e673e;
   --lc-vert-fonce: #1f4a2c;
   --lc-vert-fond: #2e673e14; /* vert à 8 % d'opacité, pour les fonds teintés */
-  /* Vert clair opaque (05/11/2026, demande du porteur : pages trop sobres) :
+  /* Vert clair opaque (pour éviter des pages trop sobres) :
      fond des cases à faire ressortir, avec une bordure fine du même vert un
      peu plus soutenu sur les quatre côtés. Texte encre : contraste > 12:1 ;
      vert du logo #2e673e : 6,4:1 (AA). */
@@ -57,7 +57,7 @@
   --lc-bleu-info: #3d6f80; /* information discrète (5,55:1 sur blanc, 5,09:1 sur papier) */
 
   /* Neutres */
-  --lc-fond: #ffffff; /* fond des pages (blanc depuis la refonte du 03/11/2026 ; était #f7f5f0) */
+  --lc-fond: #ffffff; /* fond des pages */
   --lc-fond-bande: #f4f6f3; /* bandes de section et zones secondaires */
   --lc-carte: #ffffff;
   --lc-bordure: #e3e7e3;
@@ -181,7 +181,7 @@ img[width][height] {
 }
 
 /* ---------------------------------------------------------------------------
-   Bandeau commun à toutes les pages sauf l'accueil (refonte du 03/11/2026) :
+   Bandeau commun à toutes les pages sauf l'accueil :
    logo, nom de la section en cours (avec une courte description), liens vers
    les autres sections, bouton propre à la section. La couleur de la section
    (vert par défaut, bleu pour MSP) passe par --lc-section.

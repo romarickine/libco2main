@@ -6,7 +6,7 @@
 // Leaflet 1.9.4 ne redemande jamais une tuile qui échoue (erreur du serveur,
 // coupure, réponse qui n'arrive pas) : la case reste vide tant que
 // l'utilisateur ne déplace pas la carte. Des utilisateurs ont signalé des
-// morceaux de carte non chargés (04/11/2026). Ici, chaque tuile a un délai
+// morceaux de carte non chargés. Ici, chaque tuile a un délai
 // maximal et plusieurs essais espacés ; si certaines manquent encore, un
 // message propose de recharger le fond de carte.
 //

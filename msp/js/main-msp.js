@@ -46,7 +46,7 @@ export function getEtat() {
   return etat;
 }
 
-// Bouton « Signaler un bug / suggestion » (e-mail pré-rempli, 14/11/2026).
+// Bouton « Signaler un bug / suggestion » (e-mail pré-rempli).
 installerSignalement({
   outil: "Lib&CO2 MSP",
   ecran: () => (etat.ecranActuel >= 1 ? `Étape ${etat.ecranActuel} (${ETAPES_MSP[etat.ecranActuel - 1] || "?"})` : "Accueil"),
@@ -262,19 +262,47 @@ export function exporterArchive() {
 }
 
 /**
+ * Un bilan lu dans une archive a-t-il la forme attendue ? Le fichier vient de
+ * l'usager et peut avoir été modifié : seuls sont acceptés les bilans dont
+ * les champs relus ailleurs (historique, exports) ont le bon type.
+ * @param {unknown} b
+ * @returns {boolean}
+ */
+export function bilanImportable(b) {
+  if (!b || typeof b !== "object" || Array.isArray(b)) return false;
+  if (typeof b.id !== "string" || b.id.length === 0 || b.id.length > 100) return false;
+  if (typeof b.horodatage !== "string" || Number.isNaN(Date.parse(b.horodatage))) return false;
+  const s = b.structureMSP;
+  if (s != null && (typeof s !== "object" || Array.isArray(s) || (s.nom != null && typeof s.nom !== "string"))) return false;
+  const r = b.resultat;
+  if (!r || typeof r !== "object" || Array.isArray(r)) return false;
+  if (typeof r.empreinteTotale !== "number" || !Number.isFinite(r.empreinteTotale) || r.empreinteTotale < 0) return false;
+  return true;
+}
+
+/**
  * Ajoute à l'historique les bilans d'une archive JSON, en ignorant ceux déjà
- * présents (même identifiant).
+ * présents (même identifiant) et ceux dont la forme n'est pas valide.
  * @param {{bilans: object[]}} archive  Contenu d'un fichier produit par exporterArchive.
- * @returns {{importes: number, ignores: number}}
+ * @returns {{importes: number, ignores: number, invalides: number}}
  * @throws {Error} Si le fichier n'a pas le format attendu.
  */
 export function importerArchive(archive) {
   if (!archive || !Array.isArray(archive.bilans)) throw new Error("Fichier d'archive invalide (format inattendu).");
-  const existants = listerBilans();
-  const idsExistants = new Set(existants.map((b) => b.id));
-  const nouveaux = archive.bilans.filter((b) => b.id && !idsExistants.has(b.id));
+  const valides = archive.bilans.filter(bilanImportable);
+  const idsExistants = new Set(listerBilans().map((b) => b.id));
+  const nouveaux = [];
+  for (const b of valides) {
+    if (idsExistants.has(b.id)) continue;
+    idsExistants.add(b.id);
+    nouveaux.push(b);
+  }
   for (const bilan of nouveaux) enregistrerBilanBrut(bilan);
-  return { importes: nouveaux.length, ignores: archive.bilans.length - nouveaux.length };
+  return {
+    importes: nouveaux.length,
+    ignores: valides.length - nouveaux.length,
+    invalides: archive.bilans.length - valides.length,
+  };
 }
 
 /**

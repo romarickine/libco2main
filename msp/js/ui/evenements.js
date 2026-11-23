@@ -7,7 +7,6 @@
  * fonctions d'état de main-msp.js ou vers les exports.
  *
  * Utilisé par : ui-msp.js (après chaque rendu).
- * (Découpé de ui-msp.js en septembre 2026 : un fichier par responsabilité.)
  */
 import { valeurBornee, messageBorne } from "../../../shared/js/bornes-saisie.js";
 import { FACTEURS_MOBILIER_UNITE } from "../data/facteurs-emission-msp.js";

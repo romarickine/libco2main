@@ -30,6 +30,7 @@
      avec Lib&CO2 Cab. -->
 <link rel="stylesheet" href="../shared/css/tokens.css" />
 <link rel="stylesheet" href="../shared/css/signalement.css" />
+<link rel="stylesheet" href="../shared/css/outils-calcul.css" />
 <link rel="stylesheet" href="css/variables.css">
 <link rel="stylesheet" href="css/style-msp.css">
 <script type="application/ld+json">
@@ -61,7 +62,32 @@
     <a class="lc-entete-bouton" href="../cab/methodologie.html">Méthodologie</a>
   </nav>
 </header>
-<main id="app"></main>
+<main id="app">
+  <!-- Écran d'accueil : écrit ici seulement, pour être lisible sans
+       JavaScript (moteurs de recherche, assistants). js/ui/ecrans-saisie.js
+       en garde une copie au chargement et la réaffiche (rendreAccueil). -->
+  <section class="ecran ecran-accueil">
+    <h2>L'empreinte carbone de votre maison de santé.</h2>
+    <p class="accueil-texte">Lib&amp;CO2 MSP estime, en ordre de grandeur, l'empreinte carbone annuelle de votre maison de santé pluriprofessionnelle et de chaque praticien qui y exerce. Un seul répondant complète le formulaire pour toute la structure. Comptez environ 15 à 20 minutes si les informations sont sous la main.</p>
+    <button data-action="aller-ecran" data-numero="1" class="bouton-principal bouton-large">Commencer</button>
+    <section class="accueil-presentation" aria-labelledby="titre-msp-ce-que-mesure">
+      <h3 id="titre-msp-ce-que-mesure">Ce que mesure Lib&amp;CO2 MSP</h3>
+      <p>Le formulaire couvre le local, chaque praticien, le personnel administratif et les postes partagés (consommables, services, livraisons, déchets, matériel lourd commun).</p>
+      <h3>Comment le calcul est fait</h3>
+      <p>Les facteurs d'émission sont les mêmes que ceux de Lib&amp;CO2 Cab : une même saisie donne le même résultat dans les deux outils. Les postes communs sont ensuite répartis entre praticiens : le local selon la surface occupée, les postes de fonctionnement selon le nombre d'actes. Les déplacements des patients tiennent compte de l'accessibilité aux soins de la commune (indicateur APL de la DREES) : là où les praticiens sont rares, les patients viennent de plus loin.</p>
+      <h3>Ce que vous obtenez</h3>
+      <ul>
+        <li>L'empreinte de la structure, la fiche de chaque praticien et le ratio par acte.</li>
+        <li>La part de dépendance aux énergies fossiles.</li>
+        <li>Un plan d'action pensé pour une structure, sans double comptage entre actions.</li>
+        <li>Des exports : tableur détaillé des calculs, affiche à apposer dans la structure, plan d'action modifiable dans un traitement de texte.</li>
+      </ul>
+      <p>Vos saisies restent dans votre navigateur. Un export pour un tableau de bord commun entre maisons de santé existe, mais il ne part que si vous l'envoyez vous-même.</p>
+      <p>C'est un ordre de grandeur pour décider ensemble par où commencer, pas un bilan réglementaire d'émissions de gaz à effet de serre (BEGES).</p>
+    </section>
+  </section>
+  <noscript><p>Ce calculateur a besoin de JavaScript pour fonctionner. Activez-le dans votre navigateur puis rechargez la page.</p></noscript>
+</main>
 <footer class="pied">
 <p>Version bêta-test — inspirée de la méthodologie kinéCO2 (Lib&CO2, Carbone 4). Ne constitue pas un Bilan d'Émissions de Gaz à Effet de Serre réglementaire (BEGES).</p>
 <p><a href="./LibCO2-MSP-Notice-methodologique.docx">Notice méthodologique complète</a> — périmètre, sources des facteurs d'émission, formules de calcul. Tableau à jour de tous les facteurs et de leurs sources : <a href="../cab/methodologie.html">Méthodologie et facteurs d'émission</a>.</p>

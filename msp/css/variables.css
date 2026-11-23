@@ -16,46 +16,20 @@
  * large (≥18px, ou ≥14px en gras) où le seuil AA est 3:1, ou à retravailler
  * si utilisé ailleurs.
  */
-/* Les valeurs viennent de shared/css/tokens.css (chargé avant ce fichier) :
-   seuls les noms propres à cet outil sont définis ici. */
+/* Les valeurs viennent de shared/css/tokens.css ; les noms communs à Cab et
+   MSP sont dans shared/css/outils-calcul.css (tous deux chargés avant ce
+   fichier) : seuls les noms propres à cet outil sont définis ici. */
 :root {
   /* Couleurs de marque */
   --couleur-primaire: var(--lc-bleu);
   --couleur-primaire-fond: var(--lc-bleu-fond);
   --couleur-accent-vert: var(--lc-vert);
   --couleur-accent-vert-fond: var(--lc-vert-fond);
-  --couleur-accent-bleu: var(--lc-bleu);
-  --couleur-accent-ambre: var(--lc-ambre);
-  --couleur-accent-ambre-fond: var(--lc-ambre-fond);
-
-  /* Neutres */
-  --couleur-fond: var(--lc-fond);
-  --couleur-carte: var(--lc-carte);
-  /* Cadres et lignes de mise en forme en vert sombre (demande du porteur,
-     09/11/2026 : le gris était trop terne), champs de saisie compris. */
-  --couleur-bordure: var(--lc-vert-fonce);
-  --couleur-bordure-legere: var(--lc-vert-fonce);
-  --lc-bordure-champ: var(--lc-vert-fonce);
-  --couleur-encre: var(--lc-encre);
-  --couleur-texte: var(--lc-texte);
-  --couleur-discret: var(--lc-discret); /* était #8A9490 (3.13:1) → 5.96:1 */
-  --couleur-tres-discret: var(--lc-tres-discret); /* était #B4AE9E (2.21:1) → 4.10:1 */
 
   /* Sémantique postes/actions */
-  --couleur-gratuit: var(--lc-vert);
   --couleur-faible-cout: var(--lc-ambre);
-  --couleur-investissement: var(--lc-rouge); /* était #B85C5C (4.45:1) → 5.23:1 */
-  --couleur-erreur: var(--lc-rouge);
   --couleur-info: var(--lc-bleu);
 
-  /* Typographie */
-  --police-serif: var(--lc-police-titres);
-  --police-texte: var(--lc-police-texte);
-  --police-mono: var(--lc-police-mono);
-
   /* Rayons et espacements */
-  --rayon-carte: var(--lc-rayon-carte);
-  --rayon-bouton: var(--lc-rayon-bouton);
   --rayon-champ: 10px; /* champs de saisie, alertes, cartes internes */
-  --ombre-carte: none; /* cadres plats depuis la refonte du 03/11/2026 */
 }

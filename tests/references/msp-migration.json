@@ -1,0 +1,200 @@
+{
+ "r": {
+  "parPoste": {
+   "local": {
+    "emissionsEnergie": 4059.9300000000003,
+    "emissionsBatiment": 0,
+    "total": 4059.9300000000003,
+    "elec": 1541.43,
+    "chauffage": 2518.5,
+    "energieChauffage": "electricite"
+   },
+   "patientele": {
+    "total": 0,
+    "detailParPraticien": [
+     {
+      "id": "a",
+      "coeffRarete": 1,
+      "emissions": 0
+     }
+    ]
+   },
+   "domicileTravail": {
+    "domicileTravail": {
+     "usage": 0,
+     "fabricationVehicule": 0,
+     "total": 0
+    },
+    "tournees": {
+     "usage": 0,
+     "fabricationVehicule": 0,
+     "total": 0
+    },
+    "deplacementsProAnnuels": {
+     "usage": 0,
+     "fabricationVehicule": 0,
+     "total": 0
+    },
+    "staffAdmin": {
+     "usage": 0,
+     "fabricationVehicule": 0,
+     "total": 0
+    },
+    "usageTotal": 0,
+    "fabricationVehiculeTotal": 0,
+    "detailParPraticien": [
+     {
+      "id": "a",
+      "domicileTravail": {
+       "kmAnnuels": 0,
+       "emissionsUsage": 0,
+       "emissionsFabricationVehicule": 0
+      },
+      "tournees": {
+       "kmAnnuels": 0,
+       "emissionsUsage": 0,
+       "emissionsFabricationVehicule": 0
+      },
+      "deplacementsProAnnuels": {
+       "kmAnnuels": 0,
+       "emissionsUsage": 0,
+       "emissionsFabricationVehicule": 0
+      },
+      "kmAnnuels": 0,
+      "emissionsUsage": 0,
+      "emissionsFabricationVehicule": 0
+     }
+    ],
+    "parts": {
+     "quotidien": [],
+     "congres": []
+    }
+   },
+   "alimentation": {
+    "total": 0,
+    "detailParPraticien": [
+     {
+      "id": "a",
+      "repasAnnuels": 0,
+      "emissions": 0
+     }
+    ]
+   },
+   "prescriptions": {
+    "total": 0,
+    "detailParPraticien": []
+   },
+   "medicamentsPharmacie": {
+    "total": 0,
+    "alerteNegatif": false,
+    "detailParPraticien": []
+   },
+   "dechets": {
+    "total": 0,
+    "detail": {
+     "plastique": 0,
+     "metal": 0,
+     "papier": 0,
+     "carton": 0,
+     "aluminium": 0,
+     "verre": 0,
+     "menagers": 0,
+     "electronique": 0,
+     "dasri": 0
+    }
+   },
+   "support": {
+    "materielSecretariat": 0,
+    "services": 0,
+    "fret": 0,
+    "total": 0,
+    "materielPartage": 0
+   },
+   "immobilisations": 0,
+   "immobilisationsGroupe": {
+    "batiment": 0,
+    "vehicules": 0,
+    "diverses": 0,
+    "total": 0
+   }
+  },
+  "empreinteTotale": 4059.9300000000003,
+  "empreinteTotaleSansMedicaments": 4059.9300000000003,
+  "empreinteTotaleAvecMedicaments": 4059.9300000000003,
+  "ratioParActe": null,
+  "ratioParActeSansMedicaments": null,
+  "ratioParActeAvecMedicaments": null,
+  "alerteMedicamentsNegatif": false,
+  "tauxDependanceFossile": null,
+  "reventilationLocal": [
+   {
+    "id": "a",
+    "part": 0
+   },
+   {
+    "id": "staffAdmin",
+    "part": 4059.9300000000003
+   }
+  ],
+  "reventilationSupport": [
+   {
+    "id": "a",
+    "part": 0
+   }
+  ],
+  "reventilationDechets": [
+   {
+    "id": "a",
+    "part": 0
+   }
+  ],
+  "empreintesPraticiens": [
+   {
+    "id": "a",
+    "partLocal": 0,
+    "partPatientele": 0,
+    "partDeplacementsPro": 0,
+    "partAlimentation": 0,
+    "partImmobilisations": 0,
+    "partSupport": 0,
+    "partDechets": 0,
+    "total": 0,
+    "partPrescriptions": 0,
+    "partMedicamentsPharmacie": 0
+   }
+  ],
+  "empreinteStaffAdmin": {
+   "partLocal": 4059.9300000000003,
+   "partDeplacements": 0,
+   "partImmobilisations": 0,
+   "total": 4059.9300000000003
+  },
+  "structureIncomplete": {
+   "surfaceManquante": false,
+   "actesManquants": true
+  }
+ },
+ "gains": [
+  [
+   "lo1",
+   176.29500000000002
+  ],
+  [
+   "lo3",
+   188.8875
+  ],
+  [
+   "nu1",
+   null
+  ],
+  [
+   "nu2",
+   null
+  ],
+  [
+   "nu3",
+   null
+  ]
+ ],
+ "totalPlan": 351.9603750000001
+}

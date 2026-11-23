@@ -7,7 +7,7 @@
  * ordinateur, « ?! » sur téléphone), ouvre une petite fenêtre :
  * type (bug ou suggestion), texte libre, case pour joindre ses saisies. Le
  * bouton « Préparer l'e-mail » ouvre la messagerie de l'usager avec le
- * message prêt (décision du porteur, 14/11/2026 : e-mail pré-rempli, rien ne
+ * message prêt (e-mail pré-rempli, rien ne
  * transite par le site). L'usager voit tout ce qui sera envoyé avant
  * d'envoyer, et peut copier le message s'il n'a pas de messagerie configurée
  * (webmail).

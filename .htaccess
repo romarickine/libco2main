@@ -5,7 +5,7 @@
 #   1. HTTPS obligatoire et une seule adresse (https://libco2.fr, sans www) ;
 #   2. les en-têtes de sécurité (référence : OWASP Secure Headers Project) ;
 #   3. la page 404, la compression et la durée de cache.
-# Valeurs vérifiées le 3 octobre 2026. Voir docs/CONFORMITE.md (registre des
+# Valeurs vérifiées le 3 octobre 2026. Voir site/CONFORMITE.md du projet Lib&CO2 (registre des
 # valeurs) pour le statut de chaque valeur et les tests à faire après mise en
 # ligne (securityheaders.com, Mozilla Observatory).
 #
@@ -17,6 +17,7 @@ Options -Indexes
 AddDefaultCharset utf-8
 AddType application/manifest+json .webmanifest
 AddType text/javascript .js .mjs
+AddType font/woff2 .woff2
 
 # --- 1. HTTPS et adresse unique ----------------------------------------------
 <IfModule mod_rewrite.c>
@@ -33,21 +34,30 @@ AddType text/javascript .js .mjs
 
   # Ancienne adresse des mentions légales.
   RewriteRule ^cab/mentions-legales\.html$ /mentions-legales.html [R=301,L]
+
+  # Fichiers de développement présents dans le dépôt mais pas destinés au
+  # public (tests, outils, documentation interne, configuration, git) :
+  # réponse « introuvable ».
+  RewriteRule ^(tests|outils|docs|node_modules|\.git|\.github)(/|$) - [R=404,L]
+  RewriteRule ^(package\.json|package-lock\.json|\.gitignore|\.gitattributes)$ - [R=404,L]
 </IfModule>
 
 ErrorDocument 404 /404.html
 
 # --- 2. En-têtes de sécurité --------------------------------------------------
 <IfModule mod_headers.c>
-  # HSTS : le navigateur n'utilisera plus que HTTPS pendant 2 ans.
-  # AVANT la mise en ligne : vérifier que TOUS les sous-domaines de libco2.fr
-  # répondent en HTTPS ; sinon retirer « ; includeSubDomains ». N'ajouter
-  # « ; preload » qu'ensuite, une fois HTTPS validé partout (inscription quasi
-  # irréversible dans les navigateurs).
-  Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains" "expr=%{HTTPS} == 'on'"
+  # HSTS : le navigateur n'utilisera plus que HTTPS pendant 2 ans. Envoyé
+  # sans condition : chez OVH, le chiffrement s'arrête avant Apache, la
+  # variable %{HTTPS} n'y vaut pas « on » et une condition sur elle empêchait
+  # l'envoi. Sur une réponse HTTP, l'en-tête est ignoré par les navigateurs
+  # (et toute requête HTTP est de toute façon redirigée vers HTTPS).
+  # Sous-domaines non inclus : à ajouter (« ; includeSubDomains ») seulement
+  # après avoir vérifié que chacun répond en HTTPS ; « ; preload » ensuite
+  # seulement (inscription quasi irréversible dans les navigateurs).
+  Header always set Strict-Transport-Security "max-age=63072000"
 
   # CSP : tout est refusé par défaut, puis ouvert service par service.
-  # Leaflet (page iso) est hébergé sur le site depuis le 03/11/2026
+  # Leaflet (page iso) est hébergé sur le site
   # (shared/vendor/leaflet/) : unpkg.com n'est plus autorisé.
   # - data.geopf.fr : services publics de l'IGN (tuiles, réseau routier,
   #   altimétrie, géocodage) pour la carte du sans-voiture.
@@ -81,9 +91,9 @@ ErrorDocument 404 /404.html
   <FilesMatch "\.(html|css|js|mjs|json|webmanifest|xml|txt)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
-  # Images et icônes : 30 jours (elles changent rarement ; renommer le fichier
-  # si une image doit être remplacée vite).
-  <FilesMatch "\.(png|jpe?g|webp|avif|svg|ico|woff2)$">
+  # Images, icônes et police : 30 jours (elles changent rarement ; renommer
+  # le fichier si l'un d'eux doit être remplacé vite).
+  <FilesMatch "\.(png|jpe?g|webp|avif|svg|ico|woff2?)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
 </IfModule>

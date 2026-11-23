@@ -7,7 +7,6 @@
  * chaîne SVG ; aucune bibliothèque externe.
  *
  * Utilisé par : ui/ecran-resultats.js.
- * (Découpé de ui-msp.js en septembre 2026 : un fichier par responsabilité.)
  */
 import { COULEURS_POSTES, fmt, xmlEchappe } from "./commun.js";
 

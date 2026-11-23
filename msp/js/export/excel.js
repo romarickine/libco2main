@@ -7,7 +7,6 @@
  * facteurs d'émission utilisés, pour que chaque chiffre soit vérifiable.
  *
  * Utilisé par : ui/evenements.js (action « exporter-excel »).
- * (Découpé de ui-msp.js en septembre 2026 : un fichier par responsabilité.)
  */
 import { APL_PROFESSIONS, APL_REFERENCE_NATIONALE } from "../data/apl-msp.js";
 import {

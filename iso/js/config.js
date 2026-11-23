@@ -23,19 +23,19 @@
 // Reviews 2019 : aucun temps d'attache mesuré) ; 4 min rural non sourcé non
 // plus ; 8 min urbain proche de Shoup (2006, Transport Policy 13(6)) : 8,1 min
 // de recherche de place en moyenne sur 16 études de centres denses. Valeurs
-// gardées, marquées estimées (choix du porteur, 09/11/2026).
+// gardées, marquées estimées.
 export const DELAY_BIKE_MIN = 3;
 export const DELAY_CAR_MIN_URBAN = 8;
 export const DELAY_CAR_MIN_RURAL = 4;
 
-// Congestion voiture en ville (choix du porteur, 14/11/2026 ; revue dans
+// Congestion voiture en ville (revue dans
 // site/revue-vitesse-voiture-2026-11-14.md du projet). La vitesse BD TOPO
 // (vitesse_moyenne_vl) est une vitesse de circulation fluide estimée, sans
 // trafic ni feux ; l'IGN la juge lui-même trop rapide (« Globalement, on va
 // trop vite sur la BD Topo », feuille de route navigabilité, 2022). Sur les
 // tronçons en contexte urbain seulement (tronconsUrbains, graph.js : même
-// règle que DELAY_CAR_MIN_URBAN, appliquée au milieu de chaque tronçon ; choix
-// du porteur, 14/11/2026), le temps de chaque tronçon voiture, pénalité de
+// règle que DELAY_CAR_MIN_URBAN, appliquée au milieu de chaque tronçon), le
+// temps de chaque tronçon voiture, pénalité de
 // carrefour comprise, est multiplié par :
 // - moyenne de la journée : 1,4. TomTom Traffic Index 2025 (sondes GPS) :
 //   temps de trajet supplémentaire par rapport au trafic fluide de 31 à 47 %
@@ -116,21 +116,18 @@ export const PLAFONDS_RECHERCHE_MIN = { Walk: 40, Bike: 80, Ebike: 90 };
 export const NETWORK_RADIUS_PROBE_M = 1000;
 export const RADIUS_TIER_VERY_DENSE_MIN_JUNCTIONS = 300;
 export const RADIUS_TIER_DENSE_MIN_JUNCTIONS = 150;
-// 12 km depuis le 14/11/2026 (11,5 km avant ; choix du porteur) : en heure
-// de pointe, les villes moyennes mesurées vont jusqu'à 9,6 à 10,8 km
+// Dense (≥ 150 carrefours) : 12 km. En heure de pointe, les villes moyennes mesurées vont jusqu'à 9,6 à 10,8 km
 // (Rouen, Saint-Étienne), sous le seuil de relance de 12 km (10,8 km).
 export const RADIUS_TIER_DENSE_M = 12000;
 export const RADIUS_TIER_INTERMEDIATE_MIN_JUNCTIONS = 30;
 export const RADIUS_TIER_INTERMEDIATE_M = 8000;
 export const RADIUS_TIER_SPARSE_M = 6000;
-// Très dense (≥ 300 carrefours) : 15 km d'emblée. Ramené à 11,5 km le
-// 14/11/2026 (zones de 8,5 km au plus à Paris et Lyon sans congestion), puis
-// remis à 15 km le même jour avec la congestion voiture en ville
-// (COEF_TEMPS_VOITURE_URBAIN), qui agrandit fortement les zones : mesures du
-// même jour, centres de Paris 14 à 16 km en heure de pointe, 11 à 14 km en
-// moyenne de la journée (rayons-communes.js).
+// Très dense (≥ 300 carrefours) : 15 km d'emblée. La congestion voiture en
+// ville (COEF_TEMPS_VOITURE_URBAIN) agrandit fortement les zones : centres de
+// Paris de 12 à 22 km en heure de pointe, de 7,5 à 14 km en moyenne de la
+// journée (rayons-communes.js, mesures des 20 et 21/11/2026).
 export const RADIUS_TIER_VERY_DENSE_M = 15000;
-// Rayon maximal : 22 km (choix du porteur, 15/11/2026), atteint seulement par
+// Rayon maximal : 22 km, atteint seulement par
 // relance quand la zone touche encore le bord à 17 km. Cas mesuré : Paris en
 // heure de pointe avec le plafond VAE de 90 min (Paris 1er : zone VAE jusqu'à
 // 20,1 km ; à 17 km elle est surestimée de 2,5 % faute de contournement
@@ -153,12 +150,12 @@ export const NODE_SNAP_TOLERANCE_M = 12;
 // calcul à Saint-Étienne demandait 120 requêtes.
 export const WFS_PAGE_SIZE = 4800;
 // Débit WFS : 12 requêtes/s, bien sous la limite IGN de 30/s [Sourcé :
-// cartes.gouv.fr] ; 29 auparavant, sans marge, alors que des refus 429 ont déjà
-// été observés en rafale (voir ign-api.js). [Estimé : marge prudente, 06/10/2026]
+// cartes.gouv.fr] ; des refus 429 ont été observés en rafale sans marge
+// (voir ign-requetes.js). [Estimé : marge prudente]
 export const WFS_MAX_REQUESTS_PER_SECOND = 12;
 
 // --- Îlots gagnants et trous internes (ilots.js) ---------------------------
-// Mode « toutes zones gagnantes » (choix du porteur du projet, 09/10/2026) :
+// Mode « toutes zones gagnantes » :
 // les secteurs où un mode bat la voiture sans être reliés au départ sont
 // affichés s'ils passent un filtre de pertinence. Hexagones de 64 m (≈ 0,35 ha).
 //   minHex          : taille minimale d'un îlot détaché (hexagones)
@@ -170,7 +167,7 @@ export const WFS_MAX_REQUESTS_PER_SECOND = 12;
 // Îlot = secteur gagnant hors de la zone reliée au départ par le réseau du mode, même s'il la touche.
 //   pochesVoitureMax: trous où la voiture gagne comblés sous cette taille (hexagones)
 // [Estimé] valeurs de la solution transmise (jeu A), retenues après comparaison
-// de 4 jeux sur 4 sites le 09/10/2026 (voir docs/calibrage-ilots.md).
+// de 4 jeux sur 4 sites le 09/10/2026 (voir site/calibrage-ilots.md du projet Lib&CO2).
 export const ILOTS = {
   actif: true,
   minHex: 5,

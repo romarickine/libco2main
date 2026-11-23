@@ -52,7 +52,7 @@ function resultatsCourants() {
 
 const racine = document.getElementById("app");
 
-// Bouton « Signaler un bug / suggestion » (e-mail pré-rempli, 14/11/2026).
+// Bouton « Signaler un bug / suggestion » (e-mail pré-rempli).
 const LIBELLES_ECRANS = { intro: "Accueil", resultats: "Résultats et plan d'action", historique: "Historique" };
 installerSignalement({
   outil: "Lib&CO2 Cab",

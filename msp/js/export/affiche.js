@@ -6,7 +6,6 @@
  * répartition) et la propose au téléchargement.
  *
  * Utilisé par : ui/evenements.js (action « exporter-affiche »).
- * (Découpé de ui-msp.js en septembre 2026 : un fichier par responsabilité.)
  */
 import { fmt } from "../ui/commun.js";
 import { getEtat } from "../main-msp.js";

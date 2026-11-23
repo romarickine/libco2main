@@ -207,7 +207,7 @@ label select {
     border-color 0.15s ease,
     background 0.15s ease;
 }
-/* Cases de saisie réduites de moitié pour aérer le formulaire (03/11/2026) :
+/* Cases de saisie réduites de moitié pour aérer le formulaire :
    un nombre ou un nom court n'a pas besoin de toute la largeur. Les listes
    déroulantes prennent la largeur de leur plus long libellé, au moins la moitié
    de la colonne. */
@@ -451,7 +451,7 @@ details[open] summary {
   box-shadow: none;
   cursor: not-allowed;
 }
-/* Même bleu que les autres boutons de MSP (couleur de l'outil, 03/11/2026). */
+/* Même bleu que les autres boutons de MSP (couleur de l'outil). */
 .bouton-ajouter-praticien {
   width: 100%;
   margin: 0.4rem 0 1rem;
@@ -1001,4 +1001,29 @@ th {
 .info-icone-conteneur.ouvert .info-bulle-detail {
   opacity: 1;
   visibility: visible;
+}
+
+/* Présentation de l'outil sous le bouton « Commencer » (texte lisible sans
+   JavaScript, voir msp/index.html). */
+.accueil-presentation {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--couleur-bordure);
+  color: var(--couleur-texte);
+  line-height: 1.6;
+}
+.accueil-presentation h3 {
+  font-size: 1.2rem;
+  margin: 1.8rem 0 0.6rem;
+  color: var(--couleur-encre);
+}
+.accueil-presentation h3:first-child {
+  margin-top: 0;
+}
+.accueil-presentation ul {
+  margin: 0 0 0.9rem;
+  padding-left: 1.3em;
+}
+.accueil-presentation p {
+  margin: 0 0 0.9rem;
 }

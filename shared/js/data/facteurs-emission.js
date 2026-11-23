@@ -24,8 +24,8 @@
  *              valeur déduite à préciser (le texte dit en quoi).
  *   "ESTIMÉ" = pas de source directe ; le raisonnement est explicité en
  *              commentaire plutôt que de prétendre à une source qui n'existe pas.
- * Voir docs/MAINTENANCE.md pour la marche à suivre si vous devez mettre à
- * jour une valeur ou ajouter un nouveau métier.
+ * Marche à suivre pour mettre à jour une valeur ou ajouter un métier :
+ * docs/LISEZMOI.md (section « Modifier un facteur d'émission »).
  * ----------------------------------------------------------------------
  */
 
@@ -35,7 +35,7 @@
 // élément par élément le 06/10/2026. Chaque facteur cite l'identifiant de
 // l'élément (« id ») pour qu'on puisse le retrouver et le recontrôler.
 // Règles de choix appliquées lors de la revue du 06/10/2026 (voir
-// docs/revue-facteurs-2026-10.md) :
+// site/revue-facteurs-2026-10.md du projet Lib&CO2) :
 //   R1. Série annuelle (électricité, trains, ratios monétaires) : millésime le
 //       plus récent disponible.
 //   R2. L'élément qui correspond à ce que l'outil demande ; quand l'outil ne
@@ -1129,13 +1129,12 @@ export function categorieCout(action) {
 for (const a of ACTIONS) a.cost = categorieCout(a);
 
 // --- Immobilisations : fabrication des véhicules et construction du bâtiment ---
-// Communs à Lib&CO2 Cab et MSP depuis le 12/11/2026 (auparavant dans
-// msp/js/data/facteurs-emission-msp.js).
+// Communs à Lib&CO2 Cab et MSP.
 //
 // Voitures : FE_TRANSPORT donne un facteur combiné usage + fabrication par km.
 // Les déplacements professionnels de la structure le séparent : l'usage reste
-// dans les déplacements, la fabrication passe en immobilisations (décision du
-// porteur, 12/11/2026 : « reclasser la part au km », totaux inchangés). Les
+// dans les déplacements, la fabrication passe en immobilisations (totaux
+// inchangés). Les
 // déplacements de la patientèle gardent le facteur combiné (véhicules des
 // patients, pas des immobilisations de la structure). Deux-roues : la Base
 // Carbone ne détaille pas la part de fabrication, tout reste en usage.
