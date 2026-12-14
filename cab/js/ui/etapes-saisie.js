@@ -188,7 +188,7 @@ export function renderStepProfil(el, { data, famille, ctx }) {
   const zoneActuelleObj = ZONES.find((z) => z.id === p.zoneId);
   if (p.villeLabel && zoneActuelleObj) {
     el.querySelector("#ville-confirmee").innerHTML =
-      `<div data-style="font-size:12.5px; color:var(--couleur-primaire); background:var(--couleur-primaire-fond); border-radius:8px; padding:8px 12px; margin-top:10px;"><strong>${echapperHtml(p.villeLabel)}</strong> → zone associée : <strong>${echapperHtml(zoneActuelleObj.label)}</strong></div>`;
+      `<div data-style="font-size:12.5px; color:var(--couleur-primaire); background:var(--couleur-primaire-fond); border-radius:4px; padding:8px 12px; margin-top:10px;"><strong>${echapperHtml(p.villeLabel)}</strong> → zone associée : <strong>${echapperHtml(zoneActuelleObj.label)}</strong></div>`;
   }
   // La liste des communes se charge dès l'affichage de l'étape, pour que les
   // suggestions soient immédiates à la première frappe.

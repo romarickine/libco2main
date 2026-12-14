@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>Pourquoi nous faire confiance — Lib&CO2</title>
+  <meta name="description" content="D'où viennent les chiffres des outils Lib&CO2 : origine KinéCO2, facteurs d'émission ADEME publiés, données personnelles, code ouvert de la carte, limites assumées." />
+  <link rel="canonical" href="https://libco2.fr/confiance.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Pourquoi faire confiance aux outils Lib&CO2" />
+  <meta property="og:description" content="Origine KinéCO2, facteurs d'émission ADEME publiés un par un, aucune donnée envoyée, limites assumées." />
+  <meta property="og:url" content="https://libco2.fr/confiance.html" />
+  <meta property="og:image" content="https://libco2.fr/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:site_name" content="Lib&amp;CO2" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://libco2.fr/assets/og-image.png" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="shared/assets/favicon/favicon-32x32.png" />
+  <link rel="apple-touch-icon" href="shared/assets/favicon/apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="stylesheet" href="shared/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/vitrine.css" />
+</head>
+<body>
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+  <div class="entete-cadre">
+    <header class="entete conteneur">
+      <a class="entete-logo" href="./"><img width="486" height="100" src="shared/assets/logo/logo-libco2-recadre.png" alt="Lib&amp;CO2, accueil" /></a>
+      <nav class="nav-haut" aria-label="Navigation principale">
+        <a href="./#outils">Les outils</a>
+        <a class="secondaire" href="confiance.html" aria-current="page">Pourquoi nous faire confiance</a>
+        <a class="secondaire" href="blog/">Blog</a>
+        <a class="bouton" href="cab/?demarrer=1">Faire mon bilan</a>
+      </nav>
+    </header>
+  </div>
+
+  <main id="contenu" class="conteneur">
+    <article class="section lecture">
+      <h1>Pourquoi nous faire confiance</h1>
+      <p class="chapo">Un outil de mesure ne vaut que par ses sources. Voici d'où viennent nos chiffres, ce que nos outils font de vos données, et ce qu'ils ne savent pas faire.</p>
+
+      <h2 id="origine">Une méthode issue du terrain</h2>
+      <p>Lib&amp;CO2 a participé au projet national KinéCO2, porté par plusieurs Unions régionales des professionnels de santé (URPS) et déployé avec la méthodologie du cabinet MyCO2 (Carbone 4). Un panel de plus d'une centaine de cabinets de masso-kinésithérapie, répartis sur toute la France, a permis de mesurer l'empreinte carbone réelle d'une séance de kinésithérapie libérale et d'identifier des pistes d'action réalistes pour la profession.</p>
+      <p>Les résultats intermédiaires ont été présentés à l'Environmental Physiotherapy Association en juin 2026 : 3,7 kgCO2e en moyenne par séance au cabinet, dont 45 % pour les déplacements de la patientèle. L'étude est en cours ; les résultats définitifs restent à paraître. Détail dans l'article <a href="blog/pareto-priorisation-decarbonation.html">Pareto au cabinet</a>.</p>
+      <p>Lib&amp;CO2 SASU a ensuite élargi la démarche à toutes les professions libérales : Lib&amp;CO2 Cab, puis Lib&amp;CO2 MSP pour les maisons de santé, puis, en septembre 2026, la carte du sans-voiture.</p>
+
+      <h2 id="sources">Des facteurs publiés un par un</h2>
+      <table class="tableau">
+        <thead><tr><th scope="col">Donnée</th><th scope="col">Source</th><th scope="col">Utilisée par</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Facteurs d'émission</th><td>ADEME, Base Carbone®, pour l'essentiel</td><td>Cab, MSP</td></tr>
+          <tr><th scope="row">Trajets de la patientèle</th><td>Enquête mobilité des personnes 2019 (SDES), zonage Insee 2010</td><td>Cab, MSP</td></tr>
+          <tr><th scope="row">Accès aux soins de la commune</th><td>Indicateur APL de la DREES</td><td>MSP</td></tr>
+          <tr><th scope="row">Rues, sens de circulation, relief</th><td>BD TOPO® et RGE ALTI® de l'IGN</td><td>Carte</td></tr>
+          <tr><th scope="row">Vitesses à pied et à vélo</th><td>Tobler (1993), Schleinitz et al. (2017), Jafari et al. (2024)</td><td>Carte</td></tr>
+        </tbody>
+      </table>
+      <p>Chaque valeur du code est marquée « sourcée », avec la référence de la fiche, ou « estimée », avec le raisonnement qui y mène. Le tableau complet des facteurs est public : <a href="cab/methodologie.html">Méthodologie et facteurs d'émission</a>. Les notices méthodologiques de <a href="cab/LibCO2-Cab-Notice-methodologique.docx">Cab</a> et de <a href="msp/LibCO2-MSP-Notice-methodologique.docx">MSP</a> (Word) détaillent le périmètre et les formules. La méthode de la carte est décrite dans l'outil lui-même, bouton « Méthodologie et hypothèses ».</p>
+
+      <h2 id="donnees">Vos données restent chez vous</h2>
+      <ul class="liste">
+        <li>Ni compte, ni serveur de calcul : tout se calcule dans votre navigateur.</li>
+        <li>Les saisies de Cab et de MSP, et l'historique de vos bilans, restent sur votre appareil.</li>
+        <li>La carte du sans-voiture envoie l'adresse cherchée aux services publics de l'IGN, sans compte ni cookie ; Lib&amp;CO2 ne la reçoit jamais.</li>
+        <li>Aucune mesure d'audience active à ce jour, aucun cookie publicitaire ni de suivi d'un site à l'autre.</li>
+      </ul>
+      <p>Le détail est dans les <a href="mentions-legales.html">mentions légales</a>.</p>
+
+      <h2 id="limites">Ce que nos outils ne font pas</h2>
+      <ul class="liste">
+        <li>Ce sont des ordres de grandeur pour décider par où commencer, pas un bilan réglementaire d'émissions de gaz à effet de serre (BEGES).</li>
+        <li>Les outils sont en version bêta. Les limites connues sont écrites dans chaque méthodologie : par exemple, l'enquête mobilité ne publie pas de motif « santé » isolé, et le niveau d'usage du numérique reste estimé faute de facteur ADEME transposable.</li>
+        <li>Les temps de trajet de la carte sont des estimations : ni trafic en temps réel, ni météo.</li>
+      </ul>
+
+      <h2 id="code">Code ouvert et coût du développement</h2>
+      <p>Le code de la carte du sans-voiture est publié sous licence EUPL 1.2 sur <a href="https://github.com/romarickine/libco2cab" target="_blank" rel="noopener">GitHub<span class="visuellement-cache"> (nouvel onglet)</span></a>.</p>
+      <p>Ces outils ont été développés avec l'aide de l'intelligence artificielle (Claude, Anthropic). Le coût carbone de ce développement est estimé à environ 1,2 kg CO2e par outil. C'est une estimation haute, fondée sur des fourchettes publiées, faute de données officielles communiquées par les fournisseurs de ces modèles.</p>
+
+      <h2 id="contact">Une erreur, une source à proposer ?</h2>
+      <p>Chaque outil a un bouton « Un souci ? Une idée ? ». Vous pouvez aussi écrire à <a href="mailto:libetco2@gmail.com">libetco2@gmail.com</a> : toute source vérifiable est examinée.</p>
+      <div class="suite">
+        <a class="bouton" href="cab/?demarrer=1">Faire mon bilan</a>
+        <a class="bouton bouton-second" href="./#accompagnement">Être accompagné</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="pied conteneur">
+    <nav aria-label="Pied de page">
+      <a href="decouvrir/cab.html">Lib&amp;CO2 Cab</a>
+      <a href="decouvrir/msp.html">Lib&amp;CO2 MSP</a>
+      <a href="decouvrir/carte-sans-voiture.html">La carte du sans-voiture</a>
+      <a href="blog/">Blog</a>
+      <a href="mentions-legales.html">Mentions légales</a>
+      <a href="accessibilite.html">Accessibilité</a>
+    </nav>
+    <p>Lib&amp;CO2 SASU.</p>
+  </footer>
+</body>
+</html>

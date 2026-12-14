@@ -6,6 +6,14 @@ Les dossiers `tests/`, `outils/`, `docs/` et le fichier `package.json` sont dans
 
 Le manuel complet (architecture, contenu des dossiers, fonctionnement de chaque outil) est un document du projet Claude « Lib Et Co2 Outil » : « Manuel de libco2.fr ».
 
+## Pages de présentation
+
+- `index.html` (accueil), `confiance.html` (« Pourquoi nous faire confiance ») et `decouvrir/` (une page à partager par outil : `cab.html`, `msp.html`, `carte-sans-voiture.html`) partagent `assets/css/vitrine.css`.
+- Charte, valeurs et interdits : `docs/DESIGN.md`. Contrôle avant livraison : aucun interdit sur ces pages.
+- Images de partage (1200 × 630) : `assets/partage/`. Captures des outils : `assets/portfolio/`.
+- L'accueil remplit la liste des métiers depuis `FAMILLES` (`assets/js/demarrage-bilan.js`) et envoie vers `cab/?metier=…&demarrer=1` : Cab ouvre alors directement l'étape 1 avec ce métier (`lireEntreeDirecte` dans `cab/js/main.js`). `cab/?demarrer=1` seul ouvre l'étape 1 avec les valeurs par défaut.
+- Un nouvel article de blog qui présente un outil : ajouter un lien dans la section « Pour aller plus loin » de sa page `decouvrir/`.
+
 ## Commandes
 
 | Commande | Rôle |
