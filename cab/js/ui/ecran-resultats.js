@@ -107,7 +107,7 @@ export function renderResultats(root, ctx) {
         ${
           autresActions.length > 0
             ? `
-          <button class="bouton-voir-plus" id="btn-plus-actions">${afficherPlusActions ? "Masquer les autres actions" : `Voir ${autresActions.length} autres actions moins impactantes`}</button>
+          <button class="bouton-voir-plus" id="btn-plus-actions">${afficherPlusActions ? "Masquer les autres actions ▲" : `Voir ${autresActions.length} autres actions moins impactantes ▼`}</button>
           <div id="liste-actions-autres" data-style="${afficherPlusActions ? "" : "display:none;"}"></div>`
             : ""
         }
@@ -124,7 +124,7 @@ export function renderResultats(root, ctx) {
         <div data-style="font-weight:700; font-size:14.5px; margin-bottom:4px;">Exporter mon certificat</div>
         <div class="texte-discret" data-style="margin-bottom:12px;">Une image à partager ou à afficher, résumant votre estimation.</div>
         <input type="text" id="input-nom-cabinet" aria-label="Nom affiché sur le certificat (facultatif)" placeholder="Nom de ${famille.lieuArticleMon} (facultatif)" value="${echapperHtml(nomCabinet)}" />
-        <button class="bouton bouton-primaire" id="btn-export-certificat">Télécharger le certificat (PNG)</button>
+        <button class="bouton bouton-ambre" id="btn-export-certificat">⬇ Télécharger le certificat (PNG)</button>
         <div class="statut-certificat ${typeCertificat === "ok" ? "ok" : typeCertificat === "erreur" ? "erreur" : ""}">
           ${typeCertificat === "loading" ? "Génération en cours…" : typeCertificat === "erreur" ? "La génération a échoué — réessayez." : typeCertificat === "ok" ? "Certificat téléchargé ✓" : ""}
         </div>
@@ -149,13 +149,13 @@ export function renderResultats(root, ctx) {
         <div class="texte-discret" data-style="margin-top:8px; font-size:12px;">Votre messagerie s'ouvre avec une trame pré-remplie (dont le résultat ci-dessus) : vous relisez et envoyez, ou non.</div>
       </div>
 
-      <div class="carte" data-style="text-align:center; background:var(--couleur-primaire-fond);">
+      <div class="carte" data-style="text-align:center; background:var(--couleur-primaire-fond); border-style:dashed;">
         <div data-style="font-weight:700; font-size:14.5px; margin-bottom:6px;">Aller plus loin que le carbone</div>
         <div class="texte-discret" data-style="margin-bottom:14px;">Le carbone n'est qu'une des dimensions de l'impact environnemental d'une activité. Découvrez les autres enjeux à connaître (eau, ressources, biodiversité...).</div>
         <a href="les-autres-enjeux.html" class="bouton bouton-secondaire">Voir les autres enjeux ›</a>
       </div>
 
-      <div data-style="text-align:center; margin-top:16px;"><button class="bouton-lien" id="btn-recommencer">Recommencer une estimation</button></div>
+      <div data-style="text-align:center; margin-top:16px;"><button class="bouton-lien" id="btn-recommencer">↺ Recommencer une estimation</button></div>
 
       <p class="mentions">Version bêta-test — Ordres de grandeur indicatifs, non contractuels. Facteurs d'émission : ADEME Base Carbone® V23.6 et études publiées, détaillés sur la page <a href="methodologie.html">Méthodologie et facteurs d'émission</a> ; méthodologie inspirée du rapport kinéCO2 (Lib&CO2, Carbone 4). Déplacements de la patientèle/clientèle : Enquête Mobilité des Personnes 2019 (SDES), report modal par zone (zonage INSEE en aires urbaines 2010) ajusté selon le motif de déplacement propre à chaque famille de métier. Référentiels : GHG Protocol, BEGES v5.</p>
       <p class="mentions"><a href="../mentions-legales.html" data-style="color:inherit;">Mentions légales</a></p>

@@ -14,6 +14,12 @@ import { MESSAGE_DEPART_REFUSE } from "./isochrones.js";
 import { getModeColors } from "./colors.js";
 import { htmlInspection } from "./ui-inspection.js";
 import { texteReseau, lignesDiagnostic } from "./ui-resume.js";
+import { LIBELLES_SENS, LIBELLES_MOMENT, texteCourtReglages, texteDetailReglages } from "./libelles-reglages.js";
+
+/** Valeur cochée d'un groupe de boutons radio (réglages à icônes). */
+export function choixCoche(nom, defaut) {
+  return document.querySelector('input[name="' + nom + '"]:checked')?.value || defaut;
+}
 
 /**
  * Réglages des îlots passés dans l'adresse de la page, pour les essais :
@@ -60,6 +66,27 @@ export function initUI() {
   surveillerFondDeCarte(L, map, [planIgn, satellite]);
   suivreTailleCarte(map);
   L.control.layers({ "Plan IGN": planIgn, "Satellite (orthophotos IGN)": satellite }).addTo(map);
+
+  // Bandeau « carte affichée » et, sur mobile, choix du trafic et légende :
+  // posés dans la carte ; un clic dessus ne doit pas atteindre la carte.
+  const surCarte = document.getElementById("surCarte");
+  if (surCarte) {
+    map.getContainer().appendChild(surCarte);
+    L.DomEvent.disableClickPropagation(surCarte);
+    L.DomEvent.disableScrollPropagation(surCarte);
+  }
+
+  // Infobulle d'une icône choisie au doigt : visible quelques secondes.
+  let minuterieInfobulle = null;
+  document.querySelectorAll(".choix-icone input").forEach((input) => {
+    input.addEventListener("change", () => {
+      document.querySelectorAll(".choix-icone.montre-infobulle").forEach((el) => el.classList.remove("montre-infobulle"));
+      const label = input.closest(".choix-icone");
+      label?.classList.add("montre-infobulle");
+      clearTimeout(minuterieInfobulle);
+      minuterieInfobulle = setTimeout(() => label?.classList.remove("montre-infobulle"), 4000);
+    });
+  });
 
   // Pas de marqueur tant qu'aucun point de départ n'a été choisi (adresse
   // uniquement — pas de sélection par clic sur la carte) — créé au premier besoin.
@@ -247,6 +274,27 @@ export function initUI() {
   tabFormButton.addEventListener("click", () => showMobileTab("form"));
   tabMapButton.addEventListener("click", () => showMobileTab("map"));
 
+  // Rappel de la carte affichée (qui peut différer du réglage choisi tant que
+  // le calcul de l'autre trafic n'est pas fini) : bandeau court sur la carte,
+  // phrase complète dans le panneau, boutons du trafic sur la carte (mobile).
+  function afficherRecap(direction, moment) {
+    const court = document.getElementById("recapCarteCourt");
+    const s = LIBELLES_SENS[direction] || LIBELLES_SENS.depart;
+    const m = LIBELLES_MOMENT[moment] || LIBELLES_MOMENT.pointe;
+    if (court) {
+      court.innerHTML = '<span class="visually-hidden">Carte affichée : </span>' + echapperHtml(s.court + " \u00b7 " + m.nom);
+      court.title = texteCourtReglages(direction, moment);
+    }
+    const detail = document.getElementById("recapCarte");
+    if (detail) {
+      detail.innerHTML = "<strong>Carte affichée</strong> : " + echapperHtml(texteDetailReglages(direction, moment));
+      detail.hidden = false;
+    }
+    document.querySelectorAll(".choix-icone-carte").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.moment === moment)));
+    const surCarte = document.getElementById("surCarte");
+    if (surCarte) surCarte.hidden = false;
+  }
+
   // Affiche le résultat d'un calcul (carte, compteurs, informations, état).
   // Sert au calcul demandé et au basculement entre moments du trajet.
   function afficherCarte(r, { lat, lon, direction, moment, recadrer = true }) {
@@ -257,6 +305,7 @@ export function initUI() {
     const { results, delayCarApplied, diagnostics } = computation;
 
     document.getElementById("networkInfo").textContent = texteReseau(computation, { probeJunctionCount, usedRadiusMeters, moment });
+    afficherRecap(direction, moment);
     lastComputation = {
       results,
       lat,
@@ -309,25 +358,25 @@ export function initUI() {
   // calculs : { cle, lat, lon, direction, parMoment: { pointe, journee }, enCours: Promise|null }
   let calculs = null;
   const autreMoment = (m) => (m === "pointe" ? "journee" : "pointe");
-  const libelleMoment = (m) => (m === "pointe" ? "heure de pointe" : "moyenne de la journée");
+  const libelleMoment = (m) => LIBELLES_MOMENT[m]?.nom.toLowerCase() ?? m;
 
-  // Interrupteur « Trafic » : décoché = heure de pointe (à gauche), coché =
-  // moyenne de la journée (à droite). Les libellés de part et d'autre
-  // basculent aussi l'interrupteur.
-  const momentChoisi = () => (document.getElementById("trafic")?.checked ? "journee" : "pointe");
-  for (const [id, coche] of [["trafic-pointe", false], ["trafic-journee", true]]) {
-    document.getElementById(id)?.addEventListener("click", () => {
-      const inter = document.getElementById("trafic");
-      if (inter && inter.checked !== coche) {
-        inter.checked = coche;
-        inter.dispatchEvent(new Event("change"));
+  // Trafic voiture : boutons radio à icônes du panneau (name="moment"),
+  // doublés sur mobile par deux boutons posés sur la carte.
+  const momentChoisi = () => choixCoche("moment", "pointe");
+  document.querySelectorAll(".choix-icone-carte").forEach((bouton) => {
+    bouton.addEventListener("click", () => {
+      const radio = document.querySelector('input[name="moment"][value="' + bouton.dataset.moment + '"]');
+      if (radio && !radio.checked) {
+        radio.checked = true;
+        radio.dispatchEvent(new Event("change", { bubbles: true }));
       }
     });
-  }
-  document.getElementById("trafic")?.addEventListener("change", async () => {
+  });
+  const basculerMoment = async () => {
     const moment = momentChoisi();
+    document.querySelectorAll(".choix-icone-carte").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.moment === moment)));
     const statusEl = document.getElementById("status");
-    const direction = document.getElementById("direction")?.value || "aller-retour";
+    const direction = choixCoche("direction", "aller-retour");
     const lat = parseFloat(document.getElementById("lat").value);
     const lon = parseFloat(document.getElementById("lon").value);
     if (!calculs || calculs.cle !== [lat, lon, direction].join("|")) return; // pas de carte pour ce point : rien à basculer
@@ -338,6 +387,10 @@ export function initUI() {
     if (calculs.enCours) {
       statusEl.className = "";
       statusEl.textContent = "Calcul « " + libelleMoment(moment) + " » en cours, la carte s'affichera dès qu'il sera prêt…";
+      // Sur mobile, le panneau est caché : le bandeau de la carte le dit aussi.
+      document
+        .getElementById("recapCarteCourt")
+        ?.insertAdjacentHTML("beforeend", '<span class="recap-attente">Carte « ' + echapperHtml(libelleMoment(moment)) + " » en préparation…</span>");
       const cle = calculs.cle;
       try {
         await calculs.enCours;
@@ -348,11 +401,12 @@ export function initUI() {
         if (calculs.parMoment[moment]) afficherCarte(calculs.parMoment[moment], { ...calculs, moment, recadrer: false });
         else {
           statusEl.className = "error";
-          statusEl.textContent = "Le calcul « " + libelleMoment(moment) + " » n'a pas abouti : relancez le calcul avec ce moment.";
+          statusEl.textContent = "Le calcul « " + libelleMoment(moment) + " » n'a pas abouti : relancez le calcul avec ce trafic.";
         }
       }
     }
-  });
+  };
+  document.querySelectorAll('input[name="moment"]').forEach((r) => r.addEventListener("change", basculerMoment));
 
   document.getElementById("compute").addEventListener("click", async () => {
     const btn = document.getElementById("compute");
@@ -369,7 +423,7 @@ export function initUI() {
       return;
     }
 
-    const direction = document.getElementById("direction")?.value || "aller-retour";
+    const direction = choixCoche("direction", "aller-retour");
     const moment = momentChoisi();
     btn.disabled = true;
     statusEl.className = "";

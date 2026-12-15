@@ -31,5 +31,5 @@
   --couleur-info: var(--lc-bleu);
 
   /* Rayons et espacements */
-  --rayon-champ: 4px; /* champs de saisie, alertes, cartes internes, boutons (docs/DESIGN.md) */
+  --rayon-champ: 10px; /* champs de saisie, alertes, cartes internes */
 }

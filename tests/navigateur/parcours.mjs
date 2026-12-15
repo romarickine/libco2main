@@ -122,10 +122,15 @@ try {
     const reseau = await page.locator("#networkInfo").textContent();
     etape("Carte : " + statut + " — " + reseau.slice(0, 90) + "…");
     await page.waitForTimeout(3000);
-    await page.locator("#trafic").check({ force: true });
+    const recap1 = await page.locator("#recapCarteCourt").innerText();
+    if (!/trafic dense/i.test(recap1)) erreurs.push("Carte : bandeau « carte affichée » absent ou faux (" + recap1 + ")");
+    await page.locator('input[name="moment"][value="journee"]').check({ force: true });
     await page.waitForTimeout(500);
     const reseau2 = await page.locator("#networkInfo").textContent();
     if (reseau2 === reseau) erreurs.push("Carte : le trafic n'a pas changé l'affichage");
+    const recap2 = await page.locator("#recapCarteCourt").innerText();
+    if (!/trafic fluide/i.test(recap2)) erreurs.push("Carte : le bandeau n'a pas suivi le trafic (" + recap2 + ")");
+    await capture(page, "carte-trafic-fluide");
     const carte = page.locator("#map");
     const b = await carte.boundingBox();
     await page.mouse.click(b.x + b.width / 2 + 40, b.y + b.height / 2 + 30);

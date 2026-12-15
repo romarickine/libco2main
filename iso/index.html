@@ -42,6 +42,14 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<svg class="sprite-icones" aria-hidden="true" focusable="false">
+  <!-- Icônes des réglages (viewBox 40 × 20). Trait = currentColor. -->
+  <symbol id="ic-trafic-dense" viewBox="0 0 40 20"><g fill="currentColor"><g transform="translate(0 2.5)"><path d="M0 5 2 .5h8L12 5v4.5H0z"/><rect x="0" y="9.5" width="2.4" height="2.4" rx=".6"/><rect x="9.6" y="9.5" width="2.4" height="2.4" rx=".6"/></g><g transform="translate(14 6)"><path d="M0 5 2 .5h8L12 5v4.5H0z"/><rect x="0" y="9.5" width="2.4" height="2.4" rx=".6"/><rect x="9.6" y="9.5" width="2.4" height="2.4" rx=".6"/></g><g transform="translate(28 2.5)"><path d="M0 5 2 .5h8L12 5v4.5H0z"/><rect x="0" y="9.5" width="2.4" height="2.4" rx=".6"/><rect x="9.6" y="9.5" width="2.4" height="2.4" rx=".6"/></g></g></symbol>
+  <symbol id="ic-trafic-fluide" viewBox="0 0 40 20"><g fill="currentColor"><g transform="translate(17 4)"><path d="M0 5 2 .5h8L12 5v4.5H0z"/><rect x="0" y="9.5" width="2.4" height="2.4" rx=".6"/><rect x="9.6" y="9.5" width="2.4" height="2.4" rx=".6"/></g></g><path d="M6 7.5h7M3 11.5h10M6 15.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="ic-depart" viewBox="0 0 40 20"><path d="M7 18s-5-5.5-5-9a5 5 0 0 1 10 0c0 3.5-5 9-5 9z" fill="currentColor"/><path d="M16 10h20M31 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-arrivee" viewBox="0 0 40 20"><path d="M33 18s-5-5.5-5-9a5 5 0 0 1 10 0c0 3.5-5 9-5 9z" fill="currentColor"/><path d="M2 10h22M19 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-aller-retour" viewBox="0 0 40 20"><path d="M7 18s-5-5.5-5-9a5 5 0 0 1 10 0c0 3.5-5 9-5 9z" fill="currentColor"/><path d="M15 5h15a5 5 0 0 1 0 10H17M20 12l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
   <a class="lien-evitement" href="#layout">Aller au contenu</a>
 <header class="lc-entete">
   <a class="lc-entete-logo" href="../"><img width="486" height="100" src="../shared/assets/logo/logo-libco2-recadre.png" alt="Lib&amp;CO2, accueil" /></a>
@@ -96,8 +104,8 @@
     <p>Vitesse moyenne du tronçon calculée par l'IGN (<code>vitesse_moyenne_vl</code>, BD TOPO®) quand elle est disponible. Une vitesse de 0 signifie, d'après la documentation de l'IGN, un tronçon fermé à la circulation ordinaire (accès réservé aux ayants droit, voie privée, barrière, plot amovible, piste cyclable, voie verte, hors service) : il est interdit à la voiture et reste ouvert à la marche et au vélo. Si l'attribut manque, sinon une table de repli par type de voie (voie autoroutière 110 km/h, route à 2 chaussées 90, route à 1 chaussée 70, voie empierrée 30, chemin 10, bretelle 50, rond-point 30, défaut 50 km/h).</p>
     <p><strong>Congestion en ville</strong>. Cette vitesse de l'IGN est une vitesse de circulation fluide estimée, sans trafic ni feux ; l'IGN indique lui-même qu'elle est en général trop rapide (feuille de route « navigabilité », 2022). Le temps voiture de chaque tronçon situé en ville, pénalité de carrefour comprise, est donc multiplié selon le <strong>moment du trajet</strong> choisi. Un tronçon est en ville s'il compte au moins 120 carrefours à moins de 600 m de son milieu (même règle que pour l'adresse, calculée sur une grille de 100 m) : une carte partie du centre-ville garde les vitesses normales sur les routes de campagne qu'elle atteint, et une carte partie de la campagne compte les embouteillages dans la ville voisine.</p>
     <ul>
-      <li><strong>Heure de pointe : × 1,8</strong> (choix par défaut). À Paris, la vitesse mesurée sur les axes équipés de capteurs est de 10,4 km/h en moyenne de 7 h à 21 h (Ville de Paris, bilan 2024), contre 22 à 30 km/h pour les mêmes catégories d'axes dans la BD TOPO® ; en pointe, le temps de trajet y approche le double du temps en trafic fluide (Nair et al., <em>PLOS ONE</em>, 2019, données Google sur 29 villes). À Montréal, la vitesse voiture de pointe est à 70-72 % de celle de nuit (Saunier et Chabin, <em>Findings</em>, 2020, traces GPS), soit un facteur 1,4, borne basse. Valeur estimée entre ces bornes : aucune étude française revue par des pairs ne donne directement ce coefficient.</li>
-      <li><strong>Moyenne de la journée : × 1,4</strong>. Temps de trajet supplémentaire par rapport au trafic fluide de 31 à 47 % selon l'agglomération française (TomTom Traffic Index 2025 : Toulon 31 %, Marseille 39 %, Paris 40 %, Montpellier 41 %, Bordeaux 43,5 %, Lyon 47 %) ; ordre de grandeur cohérent avec la littérature : un calcul longueur ÷ vitesse sous-estime le temps de trajet de 15 à 25 % même sans trafic (Adepitan et al., <em>Transportation Research Procedia</em>, 2026), et l'accessibilité en voiture à Paris sur la journée est à 87 % de celle en trafic fluide (Moya-Gómez et García-Palomares, <em>Journal of Transport Geography</em>, 2017).</li>
+      <li><strong>Trafic dense (heures de pointe) : × 1,8</strong> (choix par défaut, icône de trois voitures vues de face, serrées). À Paris, la vitesse mesurée sur les axes équipés de capteurs est de 10,4 km/h en moyenne de 7 h à 21 h (Ville de Paris, bilan 2024), contre 22 à 30 km/h pour les mêmes catégories d'axes dans la BD TOPO® ; en pointe, le temps de trajet y approche le double du temps en trafic fluide (Nair et al., <em>PLOS ONE</em>, 2019, données Google sur 29 villes). À Montréal, la vitesse voiture de pointe est à 70-72 % de celle de nuit (Saunier et Chabin, <em>Findings</em>, 2020, traces GPS), soit un facteur 1,4, borne basse. Valeur estimée entre ces bornes : aucune étude française revue par des pairs ne donne directement ce coefficient.</li>
+      <li><strong>Trafic fluide (moyenne de la journée) : × 1,4</strong> (icône d'une voiture vue de face qui roule). Temps de trajet supplémentaire par rapport au trafic fluide de 31 à 47 % selon l'agglomération française (TomTom Traffic Index 2025 : Toulon 31 %, Marseille 39 %, Paris 40 %, Montpellier 41 %, Bordeaux 43,5 %, Lyon 47 %) ; ordre de grandeur cohérent avec la littérature : un calcul longueur ÷ vitesse sous-estime le temps de trajet de 15 à 25 % même sans trafic (Adepitan et al., <em>Transportation Research Procedia</em>, 2026), et l'accessibilité en voiture à Paris sur la journée est à 87 % de celle en trafic fluide (Moya-Gómez et García-Palomares, <em>Journal of Transport Geography</em>, 2017).</li>
       <li><strong>Tronçons hors ville : aucun coefficient</strong> (l'arrêt-démarrage représente 7 % du temps de conduite sur route, contre 36 % en ville : André, 2020, cité par A. Bigo, thèse, 2020).</li>
     </ul>
 
@@ -157,6 +165,7 @@
 
     <h3>Historique des révisions</h3>
     <ul>
+      <li><strong>15/12/2026</strong> — réglages présentés par icônes (sens du trajet : repère et flèches ; trafic voiture : voitures vues de face : « trafic dense » ou « trafic fluide », au lieu de « heure de pointe » et « moyenne de la journée ») avec infobulle ; bandeau rappelant la carte affichée ; sur mobile, légende et choix du trafic sur la carte. Aucun changement de calcul.</li>
       <li><strong>21/11/2026</strong> — rayons de départ des grandes villes remesurés avec le palier de 22 km et les nouvelles durées maximales.</li>
       <li><strong>15/11/2026</strong> — durées maximales de calcul portées de 20 / 40 / 60 min à 40 / 80 / 90 min (marche / vélo / VAE), mesurées pour ne plus couper les zones ; rayon maximal du réseau porté de 17 à 22 km.</li>
       <li><strong>14/11/2026</strong> — congestion voiture sur les tronçons en ville selon le moment du trajet (× 1,8 en heure de pointe, × 1,4 en moyenne de la journée) ; rayons de départ des grandes villes remesurés.</li>
@@ -187,24 +196,42 @@
     <input type="hidden" id="lat" />
     <input type="hidden" id="lon" />
 
-    <div class="sens-choix">
-      <label for="direction" class="sens-libelle">Sens du trajet</label>
-      <select id="direction" name="direction">
-        <option value="aller-retour" selected>Aller-retour</option>
-        <option value="arrivee">J'y vais</option>
-        <option value="depart">J'en pars</option>
-      </select>
-    </div>
-
-    <div class="sens-choix">
-      <span class="sens-libelle" id="trafic-titre">Trafic</span>
-      <div class="trafic-choix">
-        <span class="trafic-option" id="trafic-pointe">Heure de pointe</span>
-        <input type="checkbox" role="switch" id="trafic" class="trafic-interrupteur" aria-labelledby="trafic-titre" aria-describedby="trafic-etat" />
-        <span class="trafic-option" id="trafic-journee">Moyenne de la journée</span>
+    <fieldset class="sens-choix choix-icones">
+      <legend class="sens-libelle">Sens du trajet</legend>
+      <div class="choix-ligne">
+        <label class="choix-icone">
+          <input type="radio" name="direction" value="aller-retour" checked />
+          <svg class="icone" viewBox="0 0 40 20" aria-hidden="true"><use href="#ic-aller-retour"/></svg>
+          <span class="infobulle">Aller-retour : chaque mode est comparé à la voiture sur l’aller et le retour cumulés.</span>
+        </label>
+        <label class="choix-icone">
+          <input type="radio" name="direction" value="depart" />
+          <svg class="icone" viewBox="0 0 40 20" aria-hidden="true"><use href="#ic-depart"/></svg>
+          <span class="infobulle">J’en pars : trajets qui partent de l’adresse.</span>
+        </label>
+        <label class="choix-icone">
+          <input type="radio" name="direction" value="arrivee" />
+          <svg class="icone" viewBox="0 0 40 20" aria-hidden="true"><use href="#ic-arrivee"/></svg>
+          <span class="infobulle">J’y vais : trajets qui arrivent à l’adresse.</span>
+        </label>
       </div>
-      <span id="trafic-etat" class="visually-hidden">Heure de pointe à gauche, moyenne de la journée à droite.</span>
-    </div>
+    </fieldset>
+
+    <fieldset class="sens-choix choix-icones">
+      <legend class="sens-libelle">Trafic voiture</legend>
+      <div class="choix-ligne">
+        <label class="choix-icone">
+          <input type="radio" name="moment" value="pointe" checked />
+          <svg class="icone" viewBox="0 0 40 20" aria-hidden="true"><use href="#ic-trafic-dense"/></svg>
+          <span class="infobulle">Trafic dense (heures de pointe) : en ville, la voiture met 1,8 fois plus de temps que sur route vide. Hors ville, rien ne change.</span>
+        </label>
+        <label class="choix-icone">
+          <input type="radio" name="moment" value="journee" />
+          <svg class="icone" viewBox="0 0 40 20" aria-hidden="true"><use href="#ic-trafic-fluide"/></svg>
+          <span class="infobulle">Trafic fluide (moyenne de la journée) : en ville, la voiture met 1,4 fois plus de temps que sur route vide. Hors ville, rien ne change.</span>
+        </label>
+      </div>
+    </fieldset>
 
     <button id="compute">Calculer les isochrones</button>
     <div class="progress-wrapper" id="progressWrapper">
@@ -220,11 +247,12 @@
       <a href="https://en.wikipedia.org/wiki/Tobler%27s_hiking_function" target="_blank" rel="noopener">Tobler (1993)</a> pour la marche
       et, pour le vélo et le VAE, les vitesses moyennes de Schleinitz et al. (2017) avec un modèle physique de la pente. Aucun service isochrone tiers n'est utilisé.</p>
       <p><strong>Adresse</strong> : autocomplétion sur l'ensemble des adresses françaises (Base Adresse Nationale, via l'IGN), dès 3 caractères.</p>
-      <p><strong>Trafic</strong> (interrupteur : heure de pointe à gauche, moyenne de la journée à droite) : en ville, la voiture est ralentie par le trafic. « Heure de pointe » allonge ses temps de 80 %, « moyenne de la journée » de 40 %, sur les rues et routes situées en ville (voir la méthodologie). Sur les routes de campagne, le choix ne change rien. Les deux moments sont calculés pour chaque adresse (le moment choisi d'abord, l'autre juste après, en arrière-plan) : une fois la carte affichée, changer le moment dans la liste bascule d'une carte à l'autre sans nouveau calcul.</p>
-      <p><strong>Sens du trajet</strong> : « j'en pars » = trajets depuis l'adresse ; « j'y vais » = trajets vers l'adresse ; « aller-retour » = aller et retour cumulés. Sens uniques, pentes et carrefours comptent dans chaque sens : la carte « j'y vais » peut différer de « j'en pars ». En aller-retour, un mode gagne si l'aller + le retour à vélo ou à pied durent moins que l'aller + le retour en voiture (délai d'accès voiture compté deux fois).</p>
+      <p><strong>Trafic voiture</strong> : trois voitures serrées = <strong>trafic dense</strong>, heures de pointe, la voiture met 1,8 fois plus de temps que sur route vide ; une voiture qui roule = <strong>trafic fluide</strong>, moyenne de la journée, 1,4 fois plus de temps. Cela ne vaut que pour les rues et routes situées en ville (voir la méthodologie) : sur les routes de campagne, le choix ne change rien. Les deux situations sont calculées pour chaque adresse (celle choisie d'abord, l'autre juste après, en arrière-plan) : une fois la carte affichée, changer d'icône bascule d'une carte à l'autre sans nouveau calcul. Le bandeau en haut de la carte rappelle toujours quelle carte est affichée.</p>
+      <p><strong>Sens du trajet</strong> : flèche qui part du repère et y revient en demi-tour = « aller-retour », aller et retour cumulés ; flèche qui part du repère = « j'en pars », trajets depuis l'adresse ; flèche qui arrive au repère = « j'y vais », trajets vers l'adresse. Changer de sens demande un nouveau calcul. Sens uniques, pentes et carrefours comptent dans chaque sens : la carte « j'y vais » peut différer de « j'en pars ». En aller-retour, un mode gagne si l'aller + le retour à vélo ou à pied durent moins que l'aller + le retour en voiture (délai d'accès voiture compté deux fois).</p>
       <p><button type="button" class="lien-bouton" id="openMethodologyBis">Méthodologie complète et hypothèses</button></p>
     </details>
 
+    <p id="recapCarte" class="recap-panneau" aria-live="polite" hidden></p>
     <div class="section-title">Légende</div>
     <div class="legend">
       <div class="legend-item"><span class="legend-swatch st-287c6e"></span> Marche <span class="legend-count" id="countWalk"></span></div>
@@ -273,6 +301,18 @@
   </div>
 
   <div id="map"></div>
+  <div id="surCarte" class="sur-carte" hidden>
+    <p class="recap-carte" id="recapCarteCourt" aria-live="polite"></p>
+    <div class="sur-carte-trafic" role="group" aria-label="Trafic voiture">
+      <button type="button" class="choix-icone-carte" data-moment="pointe" aria-pressed="true"><svg class="icone" viewBox="0 0 40 20" aria-hidden="true"><use href="#ic-trafic-dense"/></svg><span class="visually-hidden">Trafic dense (heures de pointe)</span></button>
+      <button type="button" class="choix-icone-carte" data-moment="journee" aria-pressed="false"><svg class="icone" viewBox="0 0 40 20" aria-hidden="true"><use href="#ic-trafic-fluide"/></svg><span class="visually-hidden">Trafic fluide (moyenne de la journée)</span></button>
+    </div>
+    <div class="sur-carte-legende" aria-label="Légende">
+      <span><span class="legend-swatch st-287c6e"></span>Marche</span>
+      <span><span class="legend-swatch st-80c0ec"></span>Vélo</span>
+      <span><span class="legend-swatch st-4a152a"></span>Vélo électrique</span>
+    </div>
+  </div>
 </main>
 
 <script src="../shared/vendor/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>

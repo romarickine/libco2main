@@ -34,7 +34,7 @@ export function texteReseau(computation, { probeJunctionCount, usedRadiusMeters,
     delayCarApplied +
     " min ; temps voiture × " +
     String(facteurCongestion ?? 1).replace(".", ",") +
-    (moment === "pointe" ? " en heure de pointe" : " en moyenne de la journée") +
+    (moment === "pointe" ? " en trafic dense (heures de pointe)" : " en trafic fluide (moyenne de la journée)") +
     " sur les tronçons en ville, soit " +
     Math.round((partReseauUrbain ?? 0) * 100) +
     " % du réseau)" +

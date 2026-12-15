@@ -317,9 +317,9 @@ button.geo-btn:hover {
   font: inherit;
   cursor: pointer;
 }
-/* Sens du trajet : trois choix sur une ligne. */
+/* Réglages (sens du trajet, trafic voiture) : un groupe par réglage. */
 .sens-choix {
-  margin: 4px 0 14px;
+  margin: 4px 0 22px;
 }
 .sens-libelle {
   /* même aspect que .section-title */
@@ -330,73 +330,6 @@ button.geo-btn:hover {
   margin: 14px 0 8px;
   padding: 0 0 5px;
   border-bottom: 1px solid var(--line);
-}
-.sens-choix select {
-  width: 100%;
-  min-height: 32px;
-  padding: 7px 9px;
-  border: 1px solid var(--lc-bordure-champ);
-  border-radius: 8px;
-  font-size: 13.5px;
-  font-family: inherit;
-  background: var(--paper);
-  color: var(--ink);
-}
-/* Trafic : interrupteur glissant, heure de pointe à gauche, moyenne de la
-   journée à droite. L'option active change de couleur seulement. */
-.trafic-choix {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-}
-.trafic-option {
-  flex: 1;
-  color: var(--muted);
-  font-weight: 600;
-}
-.trafic-option:first-child {
-  text-align: right;
-}
-.trafic-choix:has(.trafic-interrupteur:not(:checked)) #trafic-pointe,
-.trafic-choix:has(.trafic-interrupteur:checked) #trafic-journee {
-  color: var(--moss-dark);
-}
-.trafic-interrupteur {
-  appearance: none;
-  -webkit-appearance: none;
-  flex: none;
-  position: relative;
-  width: 46px;
-  height: 26px;
-  margin: 0;
-  border: 1px solid var(--lc-bordure-champ);
-  border-radius: 13px;
-  background: var(--paper);
-  cursor: pointer;
-}
-.trafic-interrupteur::before {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--moss-dark);
-  transition: transform 0.15s ease;
-}
-.trafic-interrupteur:checked::before {
-  transform: translateX(20px);
-}
-.trafic-interrupteur:focus-visible {
-  outline: 2px solid var(--moss-dark);
-  outline-offset: 2px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .trafic-interrupteur::before {
-    transition: none;
-  }
 }
 .method-note {
   font-size: 12px;
@@ -589,9 +522,6 @@ a {
   font-family: var(--sans);
   font-size: 13.5px;
 }
-.trafic-option {
-  cursor: pointer;
-}
 /* Texte lu par les lecteurs d'écran seulement. */
 .visually-hidden {
   position: absolute;
@@ -600,4 +530,220 @@ a {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* ---------- Réglages à icônes (sens du trajet, trafic voiture) ----------
+   Une icône par option ; le texte est dans l'infobulle (survol, focus
+   clavier, ou quelques secondes après un choix au doigt). L'option choisie
+   change de couleur seulement : même bordure, même taille. */
+.sprite-icones {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.choix-icones {
+  position: relative;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.choix-icones legend {
+  width: 100%;
+  margin-bottom: 10px;
+}
+.choix-ligne {
+  display: flex;
+  gap: 12px;
+}
+.choix-icone {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid var(--lc-vert-clair-bord);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--muted);
+  cursor: pointer;
+}
+.choix-icone input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+.choix-icone .icone {
+  width: 56px;
+  height: 28px;
+}
+.choix-icone:hover {
+  color: var(--moss-dark);
+}
+.choix-icone:has(input:checked) {
+  background: var(--lc-vert-clair);
+  border-color: var(--moss-dark);
+  color: var(--moss-dark);
+}
+.choix-icone:has(input:focus-visible) {
+  outline: 2px solid var(--moss-dark);
+  outline-offset: 2px;
+}
+/* Infobulle : lue par les lecteurs d'écran en permanence (nom de l'option),
+   visible sous la rangée d'icônes au survol, au focus ou après un choix. */
+.choix-icone .infobulle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.choix-icone:hover .infobulle,
+.choix-icone:has(input:focus-visible) .infobulle,
+.choix-icone.montre-infobulle .infobulle {
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: calc(100% + 8px);
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  padding: 8px 10px;
+  border: 1px solid var(--moss-dark);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: left;
+  pointer-events: none;
+}
+
+/* Rappel de la carte affichée, dans le panneau (au-dessus de la légende). */
+.recap-panneau {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--lc-vert-clair-bord);
+  border-radius: 6px;
+  background: var(--lc-vert-clair);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.recap-panneau strong {
+  color: var(--moss-dark);
+}
+
+/* ---------- Sur la carte : bandeau, et sur mobile trafic + légende ---------- */
+.sur-carte {
+  position: absolute;
+  z-index: 800;
+  top: 12px;
+  bottom: 30px;
+  left: 60px;
+  right: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+  font-family: var(--sans);
+}
+.sur-carte[hidden] {
+  display: none;
+}
+.sur-carte > * {
+  pointer-events: auto;
+}
+.recap-carte {
+  margin: 0;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+.sur-carte-trafic,
+.sur-carte-legende {
+  display: none;
+}
+.sur-carte-trafic {
+  gap: 10px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.choix-icone-carte {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--lc-vert-clair-bord);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--muted);
+  cursor: pointer;
+}
+.choix-icone-carte[aria-pressed="true"] {
+  background: var(--lc-vert-clair);
+  border-color: var(--moss-dark);
+  color: var(--moss-dark);
+}
+.choix-icone-carte:focus-visible {
+  outline: 2px solid var(--moss-dark);
+  outline-offset: 2px;
+}
+.choix-icone-carte .icone {
+  width: 44px;
+  height: 22px;
+}
+.sur-carte-legende {
+  margin-top: auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 12px;
+}
+.sur-carte-legende > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.sur-carte-legende .legend-swatch {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+}
+@media (max-width: 860px) {
+  .sur-carte-trafic,
+  .sur-carte-legende {
+    display: flex;
+  }
+  .recap-carte {
+    font-size: 12.5px;
+  }
+}
+.recap-attente {
+  display: block;
+  font-weight: 500;
+  color: var(--muted);
 }

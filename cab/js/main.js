@@ -319,31 +319,8 @@ function reinitialiser() {
   render();
 }
 
-// --- Entrée directe depuis l'accueil : cab/?demarrer=1, éventuellement avec
-// &metier=<libellé exact d'un métier de FAMILLES>. Ouvre le questionnaire à
-// l'étape 1 sans passer par l'écran de présentation. Un métier inconnu est
-// ignoré (valeurs par défaut). L'adresse est ensuite ramenée à cab/ pour
-// qu'un rechargement ne relance pas un nouveau bilan. ---
-function lireEntreeDirecte() {
-  const params = new URLSearchParams(window.location.search);
-  if (!params.has("demarrer") && !params.has("metier")) return null;
-  const metier = params.get("metier") || "";
-  const famille = FAMILLES.find((f) => f.metiers.includes(metier));
-  history.replaceState(null, "", window.location.pathname);
-  return { famille, metier };
-}
-
-function demarrerAvecMetier(entree) {
-  if (entree.famille) {
-    etat.data.profil.familleId = entree.famille.id;
-    etat.data.profil.metierId = entree.metier;
-  }
-  demarrer();
-}
-
 // --- Démarrage : propose de reprendre un brouillon de saisie s'il en existe un ---
 function initialiser() {
-  const entree = lireEntreeDirecte();
   const brouillon = lireBrouillon();
   if (brouillon && brouillon.data) {
     ui.renderPropositionBrouillon(racine, {
@@ -356,12 +333,9 @@ function initialiser() {
       },
       onIgnorer: () => {
         supprimerBrouillon();
-        if (entree) demarrerAvecMetier(entree);
-        else render();
+        render();
       },
     });
-  } else if (entree) {
-    demarrerAvecMetier(entree);
   } else {
     render();
   }

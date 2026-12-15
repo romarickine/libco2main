@@ -3,6 +3,7 @@
 // ==========================================================================
 // Export de carte en image JPEG HD
 // ==========================================================================
+import { LIBELLES_MOMENT } from "./libelles-reglages.js";
 import { getModeColors } from "./colors.js";
 
 // Mathématiques standard des tuiles Web Mercator (identiques à celles
@@ -392,7 +393,7 @@ export async function rendreImageCarte(computation, options = {}) {
   const libelleDirection = LIBELLES_DIRECTION[computation.direction] || LIBELLES_DIRECTION.depart;
   // Moment du trajet (ui.js) : absent pour les cartes faites sans ce choix.
   const suffixeMoment =
-    computation.moment === "pointe" ? " — heure de pointe" : computation.moment === "journee" ? " — moyenne de la journée" : "";
+    LIBELLES_MOMENT[computation.moment] ? " \u2014 " + LIBELLES_MOMENT[computation.moment].court : "";
   const texteTitre = titre || "Carte Isochrone de l\u2019adresse : " + addressLabel + libelleDirection.suffixeTitre + suffixeMoment;
   const logoH = logo ? Math.round(TITLE_H * 0.72) : 0;
   const logoW = logo
@@ -451,7 +452,7 @@ export async function rendreImageCarte(computation, options = {}) {
   const infoW = S(420),
     infoX = CANVAS_W - infoW - S(26),
     infoYTop = TITLE_H + S(22),
-    infoH = S(190);
+    infoH = S(computation.moment && LIBELLES_MOMENT[computation.moment] ? 250 : 190);
   drawRoundedBox(ctx, infoX, infoYTop, infoW, infoH, S(8));
   ctx.fillStyle = "#1b2420";
   ctx.font = "700 " + S(16) + 'px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
@@ -461,6 +462,7 @@ export async function rendreImageCarte(computation, options = {}) {
   const infoText =
     "Une carte isochrone montre les zones atteignables plus vite en marchant, à vélo ou à vélo électrique qu\u2019en voiture, depuis un même point de départ. " +
     libelleDirection.phrase +
+    (LIBELLES_MOMENT[computation.moment] ? "Trafic voiture \u2014 " + LIBELLES_MOMENT[computation.moment].infobulle + " " : "") +
     "Le calcul suit le vrai réseau de rues (pas à vol d\u2019oiseau) et tient compte du relief réel. Chaque couleur représente ce que ce mode ajoute par rapport au précédent (le vélo électrique inclut généralement le vélo, qui inclut généralement la marche).";
   wrapText(ctx, infoText, infoX + S(18), infoYTop + S(52), infoW - S(36), S(19));
 
