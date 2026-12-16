@@ -16,6 +16,12 @@
   <url><loc>https://libco2.fr/cab/methodologie.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://libco2.fr/cab/les-autres-enjeux.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 
+  <!-- Présentations et confiance -->
+  <url><loc>https://libco2.fr/decouvrir/cab.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://libco2.fr/decouvrir/msp.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://libco2.fr/decouvrir/carte-sans-voiture.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://libco2.fr/confiance.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+
   <!-- Blog -->
   <url><loc>https://libco2.fr/blog/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://libco2.fr/blog/pareto-priorisation-decarbonation.html</loc><changefreq>yearly</changefreq><priority>0.7</priority></url>

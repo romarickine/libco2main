@@ -31,4 +31,7 @@
   --taille-petite: 0.8125rem; /* 13px, plancher — plus rien en dessous */
   --interligne-corps: 1.6;
   --interligne-dense: 1.5;
+
+  /* Rayon unique des champs, boutons et cadres internes (docs/DESIGN.md). */
+  --rayon-champ: 4px;
 }
